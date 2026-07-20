@@ -14,6 +14,7 @@ export interface CategoriesTranslation {
         traditionalAbayas: string;
         dresses: string;
         suits: string;
+        sportsSuits: string;
         coupleSuits: string;
       };
     };
@@ -47,6 +48,7 @@ export const CATEGORIES_TRANSLATIONS: Record<string, CategoriesTranslation> = {
           traditionalAbayas: "Traditional Abayas",
           dresses: "Dresses",
           suits: "Suits",
+          sportsSuits: "Sports Suits",
           coupleSuits: "Couple Suits",
         },
       },
@@ -78,6 +80,7 @@ export const CATEGORIES_TRANSLATIONS: Record<string, CategoriesTranslation> = {
           traditionalAbayas: "Geleneksel Abayalar",
           dresses: "Elbiseler",
           suits: "Takım Elbiseler",
+          sportsSuits: "Spor Takımlar",
           coupleSuits: "Çift Takımları",
         },
       },
@@ -109,6 +112,7 @@ export const CATEGORIES_TRANSLATIONS: Record<string, CategoriesTranslation> = {
           traditionalAbayas: "عبايات تقليدية",
           dresses: "فساتين",
           suits: "بدلات",
+          sportsSuits: "بدلات رياضية",
           coupleSuits: "بدلات ثنائية",
         },
       },

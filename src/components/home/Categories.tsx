@@ -20,6 +20,7 @@ const SECTION_1_CATEGORIES: CategoryData[] = [
   { key: "traditionalAbayas", image: "/images/collection1/Traditional abayas.jpg" },
   { key: "dresses", image: "/images/collection1/Dresses.jpg" },
   { key: "suits", image: "/images/collection1/Suits.png" },
+  { key: "sportsSuits", image: "/images/collection1/sports suits.jpg" },
   { key: "coupleSuits", image: "/images/collection1/couple suits.jpg" },
 ];
 
