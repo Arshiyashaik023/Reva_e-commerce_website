@@ -3,6 +3,7 @@
 import Navbar from "./sections/Navbar";
 import Hero from "@/components/home/Hero";
 import Categories from "@/components/home/Categories";
+import InstagramReels from "@/components/home/InstagramReels";
 
 export default function Home() {
   return (
@@ -15,6 +16,9 @@ export default function Home() {
 
       {/* Luxury Editorial Categories Section */}
       <Categories />
+
+      {/* Dynamic Instagram Reels Section */}
+      <InstagramReels />
     </div>
   );
 }

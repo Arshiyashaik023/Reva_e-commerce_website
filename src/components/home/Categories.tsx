@@ -81,7 +81,7 @@ export default function Categories() {
   const isAr = currentLanguage.code === "ar";
 
   return (
-    <section className="bg-white pt-[40px] md:pt-[55px] xl:pt-[75px] pb-[60px] md:pb-[80px] xl:pb-[100px] w-full flex flex-col overflow-hidden">
+    <section className="bg-white pt-[40px] md:pt-[55px] xl:pt-[75px] pb-[10px] md:pb-[15px] xl:pb-[20px] w-full flex flex-col overflow-hidden">
       <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16 flex flex-col">
         <div className="text-center mb-8 sm:mb-12 md:mb-14 max-w-2xl mx-auto">
           <h2 className="text-3xl sm:text-4xl lg:text-[44px] text-[#351E28] font-serif font-extralight leading-tight">
