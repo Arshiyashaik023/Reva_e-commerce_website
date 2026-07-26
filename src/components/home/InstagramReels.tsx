@@ -103,7 +103,7 @@ function ReelCard({ reel, isTouchDevice }: ReelCardProps) {
       ref={cardRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="flex-none w-[200px] sm:w-[250px] md:w-[280px] lg:w-[290px] xl:w-[300px] aspect-[9/16] relative rounded-2xl overflow-hidden shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all duration-500 ease-out cursor-pointer bg-neutral-900 group origin-center"
+      className="flex-none w-[200px] sm:w-[250px] md:w-[280px] lg:w-[290px] xl:w-[300px] aspect-[9/14] relative rounded-2xl overflow-hidden shadow-md hover:shadow-2xl hover:scale-[1.02] transition-all duration-500 ease-out cursor-pointer bg-neutral-900 group origin-center"
     >
       {/* Video element */}
       <video
@@ -323,7 +323,7 @@ export default function InstagramReels() {
   }
 
   return (
-    <section className="bg-white pt-[5px] md:pt-[10px] xl:pt-[15px] pb-[60px] md:pb-[80px] xl:pb-[100px] w-full flex flex-col overflow-hidden relative">
+    <section className="bg-white pt-[5px] md:pt-[10px] xl:pt-[15px] pb-[20px] md:pb-[30px] xl:pb-[40px] w-full flex flex-col overflow-hidden relative">
       <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16 flex flex-col relative">
         {/* Section Header */}
         <div className="text-center mb-8 sm:mb-12 md:mb-14 max-w-2xl mx-auto">
@@ -344,7 +344,7 @@ export default function InstagramReels() {
               scrollbarWidth: "none",
               msOverflowStyle: "none",
             }}
-            className="flex gap-[16px] md:gap-[24px] overflow-x-auto scroll-smooth pb-6 select-none no-scrollbar"
+            className="flex gap-[16px] md:gap-[24px] overflow-x-auto scroll-smooth pb-0 select-none no-scrollbar"
           >
             {reels.map((reel) => (
               <ReelCard

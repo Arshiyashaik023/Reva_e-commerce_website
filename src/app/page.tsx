@@ -4,6 +4,7 @@ import Navbar from "./sections/Navbar";
 import Hero from "@/components/home/Hero";
 import Categories from "@/components/home/Categories";
 import InstagramReels from "@/components/home/InstagramReels";
+import Reviews from "@/components/home/Reviews";
 
 export default function Home() {
   return (
@@ -19,6 +20,9 @@ export default function Home() {
 
       {/* Dynamic Instagram Reels Section */}
       <InstagramReels />
+
+      {/* Customer Reviews Section */}
+      <Reviews />
     </div>
   );
 }
