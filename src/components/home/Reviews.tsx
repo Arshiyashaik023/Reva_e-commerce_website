@@ -182,7 +182,7 @@ export default function Reviews() {
   }
 
   return (
-    <section className="bg-[#D8EFFD] mt-6 md:mt-8 pb-[30px] md:pb-[50px] xl:pb-[70px] w-full flex flex-col">
+    <section className="bg-white mt-6 md:mt-8 pb-[30px] md:pb-[50px] xl:pb-[70px] w-full flex flex-col">
       <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16 flex flex-col items-center">
         {/* Section Header */}
         <div className="text-center mb-5 md:mb-6 max-w-2xl mx-auto">
