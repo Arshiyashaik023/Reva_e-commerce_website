@@ -50,9 +50,9 @@ export default function CategoryPage() {
   const slug = params?.slug as string;
 
   const { currentLanguage } = useLanguage();
-  const { currentCountry } = useCountryCurrency();
+  const { currentCountry, convertPrice, formatPrice } = useCountryCurrency();
   const isAr = currentLanguage.code === "ar";
-  
+
   const [category, setCategory] = useState<Category | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -146,7 +146,7 @@ export default function CategoryPage() {
       <Navbar />
       <main className="bg-white min-h-screen text-[#351E28] font-sans selection:bg-[#c9b8b0]/30 pt-24 lg:pt-32 pb-16">
         <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16">
-          
+
           {/* Breadcrumb / Title */}
           <div className={`mb-12 text-center ${isAr ? "rtl" : ""}`}>
             <h1 className="text-3xl sm:text-4xl lg:text-[46px] text-[#351E28] font-serif font-extralight uppercase tracking-widest leading-tight">
@@ -201,24 +201,30 @@ export default function CategoryPage() {
                   <Link
                     key={prod.id}
                     href={`/products/${prod.slug}`}
-                    className="group flex flex-col focus-visible:outline-none"
+                    //className="group flex flex-col focus-visible:outline-none"
+                    className="group flex flex-col focus-visible:outline-none transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_15px_40px_rgba(53,30,40,0.18)]"
                   >
                     {/* Image Container with Zoom effect */}
-                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-neutral-50 mb-4">
+                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#351E28]  mb-4">
+
                       {prod.image_url ? (
                         <Image
                           src={prod.image_url}
                           alt={prod.name}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          //className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                          className="object-cover hover:opacity-30 transition-opacity duration-500"
                           priority={products.indexOf(prod) < 4}
                         />
+
                       ) : (
                         <div className="absolute inset-0 flex items-center justify-center text-xs text-neutral-400 font-light">
                           NO IMAGE
                         </div>
                       )}
+                      <div className="absolute inset-0 bg-[#351E28] opacity-0 group-hover:opacity-50 transition-opacity duration-500 pointer-events-none" />
+
                     </div>
                     {/* Product Metadata */}
                     <div className="text-center flex flex-col gap-1 px-2">
@@ -226,7 +232,7 @@ export default function CategoryPage() {
                         {prod.name}
                       </h2>
                       <span className="text-[13px] font-light text-[#351E28]/70 tracking-wider">
-                        {currentCountry.currencySymbol}{prod.price}
+                        {formatPrice(convertPrice(prod.price, "TRY"))}
                       </span>
                     </div>
                   </Link>

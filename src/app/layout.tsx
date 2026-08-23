@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, Noto_Sans_Arabic } from "next/font/google";
 import "./globals.css";
-import { CountryCurrencyProvider, LanguageProvider } from "./sections/Navbar";
+import { CountryCurrencyProvider, LanguageProvider, CartProvider } from "./sections/Navbar";
 import Footer from "@/components/Footer";
 import FloatingElements from "@/components/FloatingElements";
 
@@ -43,13 +43,15 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-white text-[#351E28]">
         <LanguageProvider>
           <CountryCurrencyProvider>
-            <div className="flex flex-col min-h-screen">
-              <div className="flex-grow w-full">
-                {children}
+            <CartProvider>
+              <div className="flex flex-col min-h-screen">
+                <div className="flex-grow w-full">
+                  {children}
+                </div>
+                <Footer />
+                <FloatingElements />
               </div>
-              <Footer />
-              <FloatingElements />
-            </div>
+            </CartProvider>
           </CountryCurrencyProvider>
         </LanguageProvider>
       </body>

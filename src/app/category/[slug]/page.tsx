@@ -47,7 +47,7 @@ export default function CategoryPage() {
   const slug = params?.slug as string;
 
   const { currentLanguage } = useLanguage();
-  const { currentCountry } = useCountryCurrency();
+  const { currentCountry, convertPrice, formatPrice } = useCountryCurrency();
   const isAr = currentLanguage.code === "ar";
 
   const [category, setCategory] = useState<Category | null>(null);
@@ -229,7 +229,7 @@ export default function CategoryPage() {
                         {getProductName(prod)}
                       </h2>
                       <span className="text-[11px] sm:text-[13px] font-light text-[#351E28]/70 tracking-wider">
-                        {currentCountry.currencySymbol}{prod.price}
+                        {formatPrice(convertPrice(prod.price, "TRY"))}
                       </span>
                     </div>
                   </Link>

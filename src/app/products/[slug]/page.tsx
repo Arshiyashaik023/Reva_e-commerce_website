@@ -3,12 +3,13 @@
 import React, { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import Navbar from "@/app/sections/Navbar";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
 import { useCountryCurrency } from "@/app/sections/Navbar/providers/CountryCurrencyProvider";
+import { useCart } from "@/app/sections/Navbar";
 
 interface Product {
   id: number;
@@ -54,6 +55,7 @@ const DETAIL_TRANSLATIONS = {
     size: "Size",
     sizeChart: "Size Chart",
     addToBag: "Add to Bag",
+    buyNow: "Buy Now",
     outOfStock: "Out of Stock",
     youMayAlsoLike: "You May Also Like",
     loading: "Loading product details...",
@@ -61,12 +63,15 @@ const DETAIL_TRANSLATIONS = {
     backHome: "Back to Home",
     stockLeft: (qty: number) => `Stock: ${qty} pieces left`,
     selectSize: "Select size to check stock",
+    addedToBag: "Added to bag!",
+    combinationUnavailable: "Selected combination is unavailable"
   },
   tr: {
     color: "Renk",
     size: "Beden",
     sizeChart: "Beden Tablosu",
     addToBag: "Sepete Ekle",
+    buyNow: "Hemen Satın Al",
     outOfStock: "Stokta Yok",
     youMayAlsoLike: "Bunlar da Hoşunuza Gidebilir",
     loading: "Ürün detayları yükleniyor...",
@@ -74,12 +79,15 @@ const DETAIL_TRANSLATIONS = {
     backHome: "Ana Sayfaya Dön",
     stockLeft: (qty: number) => `Stok: ${qty} adet kaldı`,
     selectSize: "Stoku kontrol etmek için beden seçin",
+    addedToBag: "Sepete eklendi!",
+    combinationUnavailable: "Seçilen kombinasyon mevcut değil"
   },
   ar: {
     color: "اللون",
     size: "المقاس",
     sizeChart: "دليل المقاسات",
     addToBag: "إضافة إلى الحقيبة",
+    buyNow: "شراء الآن",
     outOfStock: "نفد من المخزن",
     youMayAlsoLike: "قد يعجبك أيضاً",
     loading: "جاري تحميل تفاصيل المنتج...",
@@ -87,6 +95,8 @@ const DETAIL_TRANSLATIONS = {
     backHome: "العودة إلى الرئيسية",
     stockLeft: (qty: number) => `المخزون: ${qty} قطع متبقية`,
     selectSize: "اختر المقاس للتحقق من المخزون",
+    addedToBag: "تم الإضافة إلى الحقيبة!",
+    combinationUnavailable: "الخيار المحدد غير متوفر"
   },
 };
 
@@ -95,7 +105,9 @@ export default function ProductDetailPage() {
   const slug = params?.slug as string;
 
   const { currentLanguage } = useLanguage();
-  const { currentCountry } = useCountryCurrency();
+  const { currentCountry, convertPrice, formatPrice } = useCountryCurrency();
+  const { addToCart, setIsCartOpen } = useCart();
+  const router = useRouter();
   const isAr = currentLanguage.code === "ar";
   const t = DETAIL_TRANSLATIONS[currentLanguage.code as keyof typeof DETAIL_TRANSLATIONS] || DETAIL_TRANSLATIONS.en;
 
@@ -309,6 +321,46 @@ export default function ProductDetailPage() {
     setLightboxIdx((prev) => (prev + 1) % images.length);
   };
 
+  const handleAddToBag = (buyNow: boolean = false) => {
+    if (!product || !selectedColor || !selectedSize) return;
+
+    const variant = variants.find(
+      (v) => v.color_id === selectedColor.id && v.size_id === selectedSize.id
+    );
+
+    if (!variant) {
+      alert(t.combinationUnavailable);
+      return;
+    }
+
+    const item = {
+      productId: product.id,
+      variantId: variant.id,
+      nameEn: product.name_en,
+      nameTr: product.name_tr || product.name_en,
+      nameAr: product.name_ar || product.name_en,
+      slug: product.slug,
+      colorName: selectedColor.name,
+      sizeName: selectedSize.name,
+      quantity: 1,
+      priceTry: product.price,
+      weightKg: (product as any).weight_kg || 0.8,
+      imageUrl: images[0]?.image_url || "",
+      stock: variant.stock_quantity
+    };
+
+    const res = addToCart(item);
+    if (!res.success) {
+      alert(res.message || "Error adding item to bag");
+    } else {
+      if (buyNow) {
+        router.push("/checkout");
+      } else {
+        setIsCartOpen(true);
+      }
+    }
+  };
+
   if (loading) {
     return (
       <>
@@ -421,7 +473,7 @@ export default function ProductDetailPage() {
                   {getProductField("name")}
                 </h1>
                 <span className="text-base lg:text-lg font-light text-[#B99558] tracking-widest">
-                  {currentCountry.currencySymbol}{product.price}
+                  {formatPrice(convertPrice(product.price, "TRY"))}
                 </span>
               </div>
 
@@ -514,16 +566,30 @@ export default function ProductDetailPage() {
                 )}
               </div>
 
-              {/* Action Button: Add to Bag (Cart stub) */}
-              <button
-                disabled={isOutOfStock || !selectedColor || !selectedSize || (currentStock !== null && currentStock === 0)}
-                className={`w-full py-3.5 text-[11px] tracking-[0.25em] uppercase font-light transition-all duration-500 ${isOutOfStock || !selectedColor || !selectedSize || (currentStock !== null && currentStock === 0)
-                    ? "bg-neutral-100 text-neutral-400 cursor-not-allowed"
-                    : "bg-[#351E28] text-[#FFFFF4] hover:bg-[#B99558]"
-                  }`}
-              >
-                {isOutOfStock || (currentStock !== null && currentStock === 0) ? t.outOfStock : t.addToBag}
-              </button>
+              {/* Action Buttons: Add to Bag & Buy Now */}
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={() => handleAddToBag(false)}
+                  disabled={isOutOfStock || !selectedColor || !selectedSize || (currentStock !== null && currentStock === 0)}
+                  className={`w-full py-3.5 text-[11px] tracking-[0.25em] uppercase font-light transition-all duration-500 ${isOutOfStock || !selectedColor || !selectedSize || (currentStock !== null && currentStock === 0)
+                      ? "bg-neutral-100 text-neutral-400 cursor-not-allowed"
+                      : "bg-[#351E28] text-[#FFFFF4] hover:bg-[#B99558] cursor-pointer"
+                    }`}
+                >
+                  {isOutOfStock || (currentStock !== null && currentStock === 0) ? t.outOfStock : t.addToBag}
+                </button>
+
+                <button
+                  onClick={() => handleAddToBag(true)}
+                  disabled={isOutOfStock || !selectedColor || !selectedSize || (currentStock !== null && currentStock === 0)}
+                  className={`w-full py-3.5 text-[11px] tracking-[0.25em] uppercase font-light transition-all duration-500 ${isOutOfStock || !selectedColor || !selectedSize || (currentStock !== null && currentStock === 0)
+                      ? "bg-neutral-100 text-neutral-400 cursor-not-allowed"
+                      : "border border-[#351E28] text-[#351E28] hover:bg-[#351E28] hover:text-[#FFFFF4] cursor-pointer"
+                    }`}
+                >
+                  {t.buyNow}
+                </button>
+              </div>
 
               <div className="h-[1px] w-full bg-neutral-100" />
 
@@ -570,7 +636,7 @@ export default function ProductDetailPage() {
                       {getRelatedProductName(rel)}
                     </h3>
                     <span className="text-[12px] font-light text-neutral-400 mt-1">
-                      {currentCountry.currencySymbol}{rel.price}
+                      {formatPrice(convertPrice(rel.price, "TRY"))}
                     </span>
                   </Link>
                 ))}

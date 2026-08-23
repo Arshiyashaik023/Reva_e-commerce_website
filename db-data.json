@@ -1,1 +1,7 @@
-{}
+{
+  "table": "customer_info",
+  "schema": [
+    "Table exists but empty"
+  ],
+  "error": null
+}

@@ -157,6 +157,41 @@ export const translations = {
       changesBody: "REVA reserves the right to update or modify these Terms & Conditions at any time. Any changes will be published on this website and become effective immediately upon posting.",
       governingTitle: "Governing Law",
       governingBody: "These Terms & Conditions are governed by the laws of the Republic of Türkiye."
+    },
+    cart: {
+      title: "Shopping Bag",
+      empty: "Your shopping bag is empty.",
+      subtotal: "Subtotal",
+      checkout: "Proceed to Checkout",
+      remove: "Remove",
+      continueShopping: "Continue Shopping",
+      item: "Item",
+      quantity: "Quantity",
+      price: "Price",
+      total: "Total",
+      color: "Color",
+      size: "Size"
+    },
+    checkout: {
+      title: "Checkout",
+      customerInfo: "Customer Information",
+      fullName: "Full Name",
+      email: "Email Address",
+      phone: "Phone Number",
+      shippingAddress: "Shipping Address",
+      address: "Address",
+      city: "City",
+      state: "State/Province",
+      postalCode: "Postal Code",
+      country: "Country",
+      selectCountry: "Select Country",
+      orderSummary: "Order Summary",
+      totalWeight: "Total Weight",
+      shipping: "Shipping",
+      finalTotal: "Final Total",
+      placeOrder: "Place Order",
+      shippingUnavailable: "Shipping is currently unavailable for this destination.",
+      stockExceeded: "Cannot exceed available stock."
     }
   },
   tr: {
@@ -317,6 +352,41 @@ export const translations = {
       changesBody: "REVA, bu Şartlar ve Koşulları dilediği zaman güncelleme veya değiştirme hakkını saklı tutar. Yapılan değişiklikler bu web sitesinde yayınlanacak ve yayınlandığı andan itibaren geçerli olacaktır.",
       governingTitle: "Yetkili Kanun",
       governingBody: "Bu Şartlar ve Koşullar Türkiye Cumhuriyeti kanunlarına tabidir."
+    },
+    cart: {
+      title: "Alışveriş Sepeti",
+      empty: "Alışveriş sepetiniz boş.",
+      subtotal: "Ara Toplam",
+      checkout: "Ödeme İşlemine Geç",
+      remove: "Sil",
+      continueShopping: "Alışverişe Devam Et",
+      item: "Ürün",
+      quantity: "Adet",
+      price: "Fiyat",
+      total: "Toplam",
+      color: "Renk",
+      size: "Beden"
+    },
+    checkout: {
+      title: "Ödeme",
+      customerInfo: "Müşteri Bilgileri",
+      fullName: "Ad Soyad",
+      email: "E-posta Adresi",
+      phone: "Telefon Numarası",
+      shippingAddress: "Teslimat Adresi",
+      address: "Adres",
+      city: "Şehir",
+      state: "Eyalet/İl",
+      postalCode: "Posta Kodu",
+      country: "Ülke",
+      selectCountry: "Ülke Seçin",
+      orderSummary: "Sipariş Özeti",
+      totalWeight: "Toplam Ağırlık",
+      shipping: "Kargo",
+      finalTotal: "Genel Toplam",
+      placeOrder: "Siparişi Tamamla",
+      shippingUnavailable: "Bu destinasyon için şu anda kargo hizmeti sunulmamaktadır.",
+      stockExceeded: "Mevcut stoku aşamazsınız."
     }
   },
   ar: {
@@ -477,6 +547,41 @@ export const translations = {
       changesBody: "تحتفظ ريفا بالحق في تحديث أو تعديل هذه الشروط والأحكام في أي وقت. وسيتم نشر أي تغييرات على هذا الموقع وتصبح سارية المفعول فور نشرها.",
       governingTitle: "القانون الحاكم",
       governingBody: "تخضع هذه الشروط والأحكام وتفسر وفقاً لقوانين جمهورية تركيا."
+    },
+    cart: {
+      title: "حقيبة التسوق",
+      empty: "حقيبة التسوق الخاصة بكِ فارغة.",
+      subtotal: "المجموع الفرعي",
+      checkout: "المتابعة لإتمام الطلب",
+      remove: "إزالة",
+      continueShopping: "استمرار التسوق",
+      item: "المنتج",
+      quantity: "الكمية",
+      price: "السعر",
+      total: "الإجمالي",
+      color: "اللون",
+      size: "المقاس"
+    },
+    checkout: {
+      title: "إتمام الطلب",
+      customerInfo: "معلومات العميل",
+      fullName: "الاسم الكامل",
+      email: "البريد الإلكتروني",
+      phone: "رقم الهاتف",
+      shippingAddress: "عنوان الشحن",
+      address: "العنوان",
+      city: "المدينة",
+      state: "المنطقة/المحافظة",
+      postalCode: "الرمز البريدي",
+      country: "البلد",
+      selectCountry: "اختر البلد",
+      orderSummary: "ملخص الطلب",
+      totalWeight: "الوزن الإجمالي",
+      shipping: "الشحن",
+      finalTotal: "المجموع النهائي",
+      placeOrder: "تقديم الطلب",
+      shippingUnavailable: "الشحن غير متوفر حالياً لهذه الوجهة.",
+      stockExceeded: "لا يمكن تجاوز المخزون المتاح."
     }
   }
 };

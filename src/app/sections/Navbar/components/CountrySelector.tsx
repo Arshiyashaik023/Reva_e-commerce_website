@@ -2,12 +2,11 @@
 
 import { ChevronDown } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
-import { countries, CountryCurrency } from "../data/countries";
-import { useCountryCurrency } from "../providers/CountryCurrencyProvider";
+import { useCountryCurrency, CountryCurrency } from "../providers/CountryCurrencyProvider";
 import { cn } from "@/lib/utils";
 
 export function CountrySelector() {
-  const { currentCountry, setCountry } = useCountryCurrency();
+  const { currentCountry, setCountry, countries } = useCountryCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   
