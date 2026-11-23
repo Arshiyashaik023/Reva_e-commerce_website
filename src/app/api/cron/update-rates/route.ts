@@ -4,12 +4,19 @@ import { updateExchangeRates } from "@/lib/exchangeRatesService";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  // Optional: check secret authorization token from headers to secure the cron
-  const { searchParams } = new URL(request.url);
-  const cronSecret = searchParams.get("secret");
   const expectedSecret = process.env.CRON_SECRET;
 
-  if (expectedSecret && cronSecret !== expectedSecret) {
+  // 1. Mandatory check: return HTTP 500 if CRON_SECRET is not configured on the server
+  if (!expectedSecret) {
+    return NextResponse.json(
+      { error: "Server configuration error: CRON_SECRET is not configured." },
+      { status: 500 }
+    );
+  }
+
+  // 2. Strict Authorization header check: Authorization: Bearer <CRON_SECRET>
+  const authHeader = request.headers.get("authorization");
+  if (!authHeader || authHeader !== `Bearer ${expectedSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

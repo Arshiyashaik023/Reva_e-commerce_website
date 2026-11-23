@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { getSupabaseServerClient } from "./supabaseServer";
 
 export interface FrankfurterRate {
   date: string;
@@ -62,6 +62,8 @@ export async function updateExchangeRates(): Promise<{ success: boolean; count?:
     ];
 
     console.log(`Upserting ${recordsToUpsert.length} records into exchange_rates table...`);
+
+    const supabase = getSupabaseServerClient();
 
     // Try upserting using onConflict
     const { error: upsertError } = await supabase
