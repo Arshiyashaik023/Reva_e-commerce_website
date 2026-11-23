@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Navbar from "@/app/sections/Navbar";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
 import { translations } from "@/lib/translations";
@@ -13,6 +15,7 @@ const measurements = [
 ];
 
 export default function SizeGuidePage() {
+  const router = useRouter();
   const { currentLanguage } = useLanguage();
   const lang = currentLanguage.code;
   const t = translations[lang] || translations.en;
@@ -21,21 +24,46 @@ export default function SizeGuidePage() {
   const isRtl = lang === "ar";
   const alignClass = isRtl ? "text-right" : "text-left";
 
+  const handleBack = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (
+      typeof window !== "undefined" &&
+      window.history.length > 1 &&
+      document.referrer &&
+      document.referrer.includes(window.location.host)
+    ) {
+      e.preventDefault();
+      router.back();
+    }
+  };
+
   return (
     <>
       <Navbar />
       <main className="bg-white min-h-screen pt-32 pb-24 text-[#351E28]">
-        <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8">
           
-          {/* Page Title */}
-          <h1 className="font-serif text-[40px] leading-tight font-normal mb-2 tracking-wide">
-            {sg.pageTitle}
-          </h1>
+          {/* Back Link */}
+          <div className={`mb-8 ${alignClass}`}>
+            <Link
+              href="/#footer"
+              onClick={handleBack}
+              className="text-[14px] font-medium tracking-wide text-[#351E28] hover:text-[#c9b8b0] transition-colors duration-300 inline-block cursor-pointer"
+            >
+              {t.common.backToReva || t.common.backToHome}
+            </Link>
+          </div>
 
-          {/* Subtitle */}
-          <p className="text-[18px] uppercase tracking-[0.1em] text-gray-500 mb-12 font-medium">
-            {sg.tableTitle}
-          </p>
+          <div className="text-center">
+            {/* Page Title */}
+            <h1 className="font-serif text-[40px] leading-tight font-normal mb-2 tracking-wide">
+              {sg.pageTitle}
+            </h1>
+
+            {/* Subtitle */}
+            <p className="text-[18px] uppercase tracking-[0.1em] text-gray-500 mb-12 font-medium">
+              {sg.tableTitle}
+            </p>
+          </div>
 
           {/* Size Chart Table Container with overflow-x-auto for mobile */}
           <div className="w-full overflow-x-auto shadow-sm border border-gray-100 rounded-sm no-scrollbar">

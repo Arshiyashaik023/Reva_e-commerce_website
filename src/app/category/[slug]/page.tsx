@@ -8,6 +8,7 @@ import Navbar from "@/app/sections/Navbar";
 import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
 import { useCountryCurrency } from "@/app/sections/Navbar/providers/CountryCurrencyProvider";
+import { getCategoryDisplayName } from "@/lib/categoryUtils";
 
 interface Category {
   id: number;
@@ -127,11 +128,7 @@ export default function CategoryPage() {
 
   // Determine Translated Category Title from DB columns (dynamic and respects fallback)
   const getCategoryTitle = () => {
-    if (!category) return "";
-    const lang = currentLanguage.code;
-    if (lang === "ar") return category.name_ar || category.name_en;
-    if (lang === "tr") return category.name_tr || category.name_en;
-    return category.name_en;
+    return getCategoryDisplayName(category, currentLanguage.code, slug);
   };
 
   // Determine Translated Product Name
@@ -147,12 +144,12 @@ export default function CategoryPage() {
   return (
     <>
       <Navbar />
-      <main className="bg-white min-h-screen text-[#351E28] font-sans selection:bg-[#c9b8b0]/30 pt-24 lg:pt-32 pb-16">
+      <main className="bg-white min-h-screen text-[#351E28] font-sans selection:bg-[#c9b8b0]/30 pt-24 lg:pt-32 pb-16" dir={isAr ? "rtl" : "ltr"}>
         <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16">
 
           {/* Breadcrumb / Title */}
           <div className={`mb-12 text-center ${isAr ? "rtl" : ""}`}>
-            <h1 className="text-2xl sm:text-4xl lg:text-[46px] text-[#351E28] font-serif font-extralight uppercase tracking-widest leading-tight">
+            <h1 className={`text-2xl sm:text-4xl lg:text-[46px] text-[#351E28] font-serif font-extralight uppercase leading-tight ${isAr ? "tracking-normal" : "tracking-widest"}`}>
               {loading ? "..." : pageTitle}
             </h1>
             {!loading && (

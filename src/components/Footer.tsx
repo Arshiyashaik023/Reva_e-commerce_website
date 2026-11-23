@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
@@ -13,6 +13,17 @@ export default function Footer() {
 
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "subscribing" | "success" | "error" | "duplicate">("idle");
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash === "#footer") {
+      const el = document.getElementById("footer");
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: "smooth" });
+        }, 150);
+      }
+    }
+  }, []);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +59,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-[#351e28] text-[#f5f5f5] py-16 lg:py-20 border-t border-[#f5f5f5]/5">
+    <footer id="footer" className="bg-[#351e28] text-[#f5f5f5] py-16 lg:py-20 border-t border-[#f5f5f5]/5">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Desktop: 4 columns | Tablet: Stacked with link cols side-by-side | Mobile: Single column */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8">
@@ -130,8 +141,6 @@ export default function Footer() {
               <li>
                 <Link
                   href="/shipping-policy"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-block text-[15px] text-[#f5f5f5] hover:text-[#c9b8b0] transition-all duration-300 transform hover:translate-x-1 duration-300 cursor-pointer"
                 >
                   {t.shipping.title}
@@ -140,8 +149,6 @@ export default function Footer() {
               <li>
                 <Link
                   href="/return-exchange-policy"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-block text-[15px] text-[#f5f5f5] hover:text-[#c9b8b0] transition-all duration-300 transform hover:translate-x-1 duration-300 cursor-pointer"
                 >
                   {t.returns.title}
@@ -150,8 +157,6 @@ export default function Footer() {
               <li>
                 <Link
                   href="/privacy-policy"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-block text-[15px] text-[#f5f5f5] hover:text-[#c9b8b0] transition-all duration-300 transform hover:translate-x-1 duration-300 cursor-pointer"
                 >
                   {t.privacy.title}
@@ -160,8 +165,6 @@ export default function Footer() {
               <li>
                 <Link
                   href="/terms-conditions"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-block text-[15px] text-[#f5f5f5] hover:text-[#c9b8b0] transition-all duration-300 transform hover:translate-x-1 duration-300 cursor-pointer"
                 >
                   {t.terms.title}

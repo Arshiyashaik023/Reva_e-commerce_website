@@ -8,15 +8,25 @@ import Navbar from "@/app/sections/Navbar";
 import { useCart } from "@/app/sections/Navbar/providers/CartProvider";
 import { useCountryCurrency } from "@/app/sections/Navbar/providers/CountryCurrencyProvider";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
+import { useShippingRate } from "@/hooks/useShippingRate";
 import { translations } from "@/lib/translations";
 
 export default function CartPage() {
   const { cartItems, updateQuantity, removeFromCart, cartSubtotalTry, cartCount } = useCart();
-  const { convertPrice, formatPrice } = useCountryCurrency();
+  const { currentCountry, convertPrice, formatPrice } = useCountryCurrency();
   const { currentLanguage } = useLanguage();
+
+  // Flat-rate shipping based on navbar-selected country
+  const {
+    shippingPriceConverted,
+    isShippingAvailable,
+  } = useShippingRate();
 
   const isAr = currentLanguage.code === "ar";
   const t = translations[currentLanguage.code as keyof typeof translations] || translations.en;
+
+  const productSubtotalConverted = convertPrice(cartSubtotalTry, "TRY");
+  const finalTotalConverted = productSubtotalConverted + (isShippingAvailable ? shippingPriceConverted : 0);
 
   const getItemName = (item: any) => {
     if (currentLanguage.code === "ar") return item.nameAr;
@@ -194,19 +204,55 @@ export default function CartPage() {
                   {t.checkout.orderSummary}
                 </h2>
                 
-                <div className="flex justify-between items-center text-xs tracking-wider">
-                  <span className="text-neutral-500 font-light uppercase">{t.cart.subtotal}</span>
-                  <span className="font-medium text-[#351E28]">
-                    {formatPrice(convertPrice(cartSubtotalTry, "TRY"))}
-                  </span>
+                {/* Summary Lines */}
+                <div className="flex flex-col gap-3 text-xs tracking-wider">
+                  <div className="flex justify-between items-center">
+                    <span className="text-neutral-500 font-light uppercase">{t.cart.subtotal}</span>
+                    <span className="font-light">{formatPrice(productSubtotalConverted)}</span>
+                  </div>
+
+                  <div className="flex justify-between items-center">
+                    <span className="text-neutral-500 font-light uppercase">{t.checkout.shipping}</span>
+                    <span className="font-light">
+                      {!currentCountry.id ? (
+                        <span className="text-neutral-400 italic text-[10px]">
+                          {currentLanguage.code === "ar" ? "اختر البلد أولاً" : currentLanguage.code === "tr" ? "Önce ülke seçin" : "Select country first"}
+                        </span>
+                      ) : isShippingAvailable ? (
+                        formatPrice(shippingPriceConverted)
+                      ) : (
+                        <span className="text-red-500 text-[10px] font-medium">
+                          {t.checkout.shippingUnavailable}
+                        </span>
+                      )}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="h-[1px] bg-neutral-100" />
 
+                {/* Final Total */}
+                <div className="flex justify-between items-baseline text-xs tracking-wider">
+                  <span className="text-neutral-500 font-normal uppercase">{t.checkout.finalTotal}</span>
+                  <span className="text-base font-medium text-[#B99558]">
+                    {isShippingAvailable ? formatPrice(finalTotalConverted) : "—"}
+                  </span>
+                </div>
+
                 <div className="flex flex-col gap-3">
                   <Link
-                    href="/checkout"
-                    className="w-full text-center py-4 bg-[#351E28] hover:bg-[#B99558] text-[#FFFFF4] text-[10px] tracking-[0.2em] uppercase font-light transition-all duration-500 rounded-[2px]"
+                    href={isShippingAvailable ? "/checkout" : "#"}
+                    onClick={(e) => {
+                      if (!isShippingAvailable) {
+                        e.preventDefault();
+                        alert(t.checkout.shippingUnavailable);
+                      }
+                    }}
+                    className={`w-full text-center py-4 text-[10px] tracking-[0.2em] uppercase font-light transition-all duration-500 rounded-[2px] ${
+                      !isShippingAvailable
+                        ? "bg-neutral-100 text-neutral-400 cursor-not-allowed"
+                        : "bg-[#351E28] hover:bg-[#B99558] text-[#FFFFF4]"
+                    }`}
                   >
                     {t.cart.checkout}
                   </Link>

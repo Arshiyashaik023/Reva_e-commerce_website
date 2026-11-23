@@ -2,6 +2,7 @@ export const translations = {
   en: {
     common: {
       backToHome: "← Back to Home",
+      backToReva: "← Back to REVA",
       loading: "Loading...",
       success: "Success",
       error: "Error",
@@ -10,9 +11,17 @@ export const translations = {
     nav: {
       home: "Home",
       products: "All Products",
+      shopAll: "Shop All",
+      categories: "Categories",
       about: "About Us",
       contact: "Contact Us",
       sizeGuide: "Size Guide"
+    },
+    search: {
+      placeholder: "SEARCH...",
+      searching: "Searching products...",
+      noResults: "No products found.",
+      viewProduct: "View Product",
     },
     footer: {
       subscribeTitle: "SUBSCRIBE TO REVA",
@@ -94,7 +103,7 @@ export const translations = {
       partnersTitle: "Shipping Partners",
       partnersBody: "We work with trusted carriers, including DHL, FedEx, and Aramex.",
       feesTitle: "Shipping Fees",
-      feesBody: "Shipping costs are calculated separately based on the destination and package weight and are not included in the product price.",
+      feesBody: "Shipping costs are calculated separately based on the destination and are not included in the product price.",
       freeTitle: "Free Shipping",
       freeBody: "Free shipping may be available within Türkiye during selected promotions for orders of three or more products.",
       customsTitle: "Customs & Duties",
@@ -186,7 +195,6 @@ export const translations = {
       country: "Country",
       selectCountry: "Select Country",
       orderSummary: "Order Summary",
-      totalWeight: "Total Weight",
       shipping: "Shipping",
       finalTotal: "Final Total",
       placeOrder: "Place Order",
@@ -197,6 +205,7 @@ export const translations = {
   tr: {
     common: {
       backToHome: "← Ana Sayfaya Dön",
+      backToReva: "← REVA'ya Geri Dön",
       loading: "Yükleniyor...",
       success: "Başarılı",
       error: "Hata",
@@ -205,9 +214,17 @@ export const translations = {
     nav: {
       home: "Ana Sayfa",
       products: "Tüm Ürünler",
+      shopAll: "Tüm Ürünler",
+      categories: "Kategoriler",
       about: "Hakkımızda",
       contact: "İletişim",
       sizeGuide: "Beden Rehberi"
+    },
+    search: {
+      placeholder: "ARA...",
+      searching: "Ürünler aranıyor...",
+      noResults: "Ürün bulunamadı.",
+      viewProduct: "Ürünü İncele",
     },
     footer: {
       subscribeTitle: "REVA'YA ABONE OLUN",
@@ -289,7 +306,7 @@ export const translations = {
       partnersTitle: "Kargo Ortaklarımız",
       partnersBody: "DHL, FedEx ve Aramex dahil olmak üzere güvenilir kargo şirketleriyle çalışıyoruz.",
       feesTitle: "Kargo Ücretleri",
-      feesBody: "Kargo ücretleri, varış noktasına ve paket ağırlığına göre ayrıca hesaplanır ve ürün fiyatına dahil değildir.",
+      feesBody: "Kargo ücretleri, varış noktasına göre ayrıca hesaplanır ve ürün fiyatına dahil değildir.",
       freeTitle: "Ücretsiz Kargo",
       freeBody: "Türkiye içi gönderimlerde, seçili kampanyalarda 3 veya daha fazla ürün siparişlerinde ücretsiz kargo imkanı sunulabilir.",
       customsTitle: "Gümrük ve Vergiler",
@@ -381,7 +398,6 @@ export const translations = {
       country: "Ülke",
       selectCountry: "Ülke Seçin",
       orderSummary: "Sipariş Özeti",
-      totalWeight: "Toplam Ağırlık",
       shipping: "Kargo",
       finalTotal: "Genel Toplam",
       placeOrder: "Siparişi Tamamla",
@@ -392,6 +408,7 @@ export const translations = {
   ar: {
     common: {
       backToHome: "← العودة إلى الرئيسية",
+      backToReva: "← العودة إلى ريفا",
       loading: "جاري التحميل...",
       success: "تم بنجاح",
       error: "حدث خطأ",
@@ -400,9 +417,17 @@ export const translations = {
     nav: {
       home: "الرئيسية",
       products: "جميع المنتجات",
+      shopAll: "جميع المنتجات",
+      categories: "الفئات",
       about: "من نحن",
       contact: "اتصلي بنا",
       sizeGuide: "دليل المقاسات"
+    },
+    search: {
+      placeholder: "بحث...",
+      searching: "جاري البحث عن المنتجات...",
+      noResults: "لم يتم العثور على منتجات.",
+      viewProduct: "عرض المنتج",
     },
     footer: {
       subscribeTitle: "اشتركي في نشرة ريفا",
@@ -484,7 +509,7 @@ export const translations = {
       partnersTitle: "شركاء الشحن",
       partnersBody: "نحن نتعامل مع شركات شحن موثوقة وعالمية مثل DHL و FedEx و Aramex.",
       feesTitle: "رسوم الشحن",
-      feesBody: "يتم احتساب تكاليف الشحن بشكل منفصل بناءً على بلد الوجهة ووزن الشحنة، وهي غير شاملة في سعر المنتج.",
+      feesBody: "يتم احتساب تكاليف الشحن بشكل منفصل بناءً على بلد الوجهة، وهي غير شاملة في سعر المنتج.",
       freeTitle: "الشحن المجاني",
       freeBody: "قد يتوفر الشحن المجاني داخل تركيا خلال بعض العروض الترويجية المختارة للطلبات التي تحتوي على ثلاثة منتجات أو أكثر.",
       customsTitle: "الرسوم والجمارك",
@@ -576,7 +601,6 @@ export const translations = {
       country: "البلد",
       selectCountry: "اختر البلد",
       orderSummary: "ملخص الطلب",
-      totalWeight: "الوزن الإجمالي",
       shipping: "الشحن",
       finalTotal: "المجموع النهائي",
       placeOrder: "تقديم الطلب",

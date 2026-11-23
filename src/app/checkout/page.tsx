@@ -8,17 +8,9 @@ import Navbar from "@/app/sections/Navbar";
 import { useCart } from "@/app/sections/Navbar/providers/CartProvider";
 import { useCountryCurrency } from "@/app/sections/Navbar/providers/CountryCurrencyProvider";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
+import { useShippingRate } from "@/hooks/useShippingRate";
 import { supabase } from "@/lib/supabase";
 import { translations } from "@/lib/translations";
-
-interface ShippingRate {
-  id: string;
-  country_id: string;
-  min_weight_kg: number;
-  max_weight_kg: number | null;
-  shipping_price: number;
-  currency_code: string;
-}
 
 export default function CheckoutPage() {
   const { cartItems, cartSubtotalTry, cartCount, clearCart } = useCart();
@@ -26,7 +18,6 @@ export default function CheckoutPage() {
   // Dynamic countries, currency converter, rates and loading are loaded directly from CountryCurrencyProvider
   const {
     currentCountry,
-    setCountry,
     countries,
     convertPrice,
     formatPrice,
@@ -34,81 +25,41 @@ export default function CheckoutPage() {
   } = useCountryCurrency();
   const { currentLanguage } = useLanguage();
 
+  // Flat-rate shipping based on navbar-selected country
+  const {
+    shippingPrice,
+    shippingCurrency,
+    shippingPriceConverted,
+    isShippingAvailable,
+  } = useShippingRate();
+
   const isAr = currentLanguage.code === "ar";
   const t = translations[currentLanguage.code as keyof typeof translations] || translations.en;
-
-  // DB Data States
-  const [shippingRates, setShippingRates] = useState<ShippingRate[]>([]);
 
   // Form Fields
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [addressCountryId, setAddressCountryId] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [stateProv, setStateProv] = useState("");
   const [postalCode, setPostalCode] = useState("");
 
+  // Initialize checkout address country with current navbar country if not set
+  useEffect(() => {
+    if (!addressCountryId && currentCountry.id) {
+      setAddressCountryId(currentCountry.id);
+    }
+  }, [currentCountry.id, addressCountryId]);
+
   // Statuses
   const [submitting, setSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
 
-  // Fetch shipping rates dynamically whenever the navbar selected country changes
-  useEffect(() => {
-    if (!currentCountry.id) {
-      setShippingRates([]);
-      return;
-    }
-    async function loadShippingRates() {
-      try {
-        const { data, error } = await supabase
-          .from("shipping_rates")
-          .select("*")
-          .eq("country_id", currentCountry.id)
-          .eq("active", true);
-
-        if (error) throw error;
-        setShippingRates(data || []);
-      } catch (err) {
-        console.error("Failed to load shipping rates:", err);
-      }
-    }
-    loadShippingRates();
-  }, [currentCountry.id]);
-
   // Calculations
-  const totalOrderWeight = cartItems.reduce(
-    (acc, item) => acc + ((item.weightKg || 0.8) * item.quantity),
-    0
-  );
-
-  // Find matching shipping rate from table
-  const matchedRate = shippingRates.find((rate) => {
-    const minMatch = totalOrderWeight >= rate.min_weight_kg;
-    const maxMatch =
-      rate.max_weight_kg === null || rate.max_weight_kg === undefined
-        ? true
-        : totalOrderWeight <= rate.max_weight_kg;
-    return minMatch && maxMatch;
-  });
-
   const productSubtotalConverted = convertPrice(cartSubtotalTry, "TRY");
-
-  let shippingPrice = 0;
-  let shippingCurrency = "USD";
-  let shippingPriceConverted = 0;
-  let isShippingAvailable = false;
-
-  if (currentCountry.id) {
-    if (matchedRate) {
-      shippingPrice = matchedRate.shipping_price;
-      shippingCurrency = matchedRate.currency_code;
-      shippingPriceConverted = convertPrice(shippingPrice, shippingCurrency);
-      isShippingAvailable = true;
-    }
-  }
-
-  const finalTotalConverted = productSubtotalConverted + shippingPriceConverted;
+  const finalTotalConverted = productSubtotalConverted + (isShippingAvailable ? shippingPriceConverted : 0);
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,13 +72,15 @@ export default function CheckoutPage() {
     setSubmitting(true);
     try {
       // Connect and save directly into customer_info Supabase table
+      const selectedAddressCountry = countries.find((c) => c.id === addressCountryId)?.country || currentCountry.country;
+
       const { error: insertError } = await supabase
         .from("customer_info")
         .insert({
           name: fullName,
           e_mail: email,
           phone_no: phone,
-          country: currentCountry.country, // dynamic country name matching selected navbar country
+          country: selectedAddressCountry,
           Address: address,
           city: city,
           state: stateProv || null,
@@ -284,13 +237,8 @@ export default function CheckoutPage() {
                     <select
                       id="country"
                       required
-                      value={currentCountry.id}
-                      onChange={(e) => {
-                        const matched = countries.find(c => c.id === e.target.value);
-                        if (matched) {
-                          setCountry(matched);
-                        }
-                      }}
+                      value={addressCountryId}
+                      onChange={(e) => setAddressCountryId(e.target.value)}
                       className="border border-neutral-200 focus:border-[#351E28] outline-none p-3 text-xs font-light tracking-wide rounded-[2px] bg-white text-[#351E28]"
                     >
                       <option value="">{t.checkout.selectCountry}</option>
@@ -422,11 +370,6 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-neutral-500 font-light uppercase">{t.checkout.totalWeight}</span>
-                    <span className="font-light">{totalOrderWeight.toFixed(2)} kg</span>
-                  </div>
-
-                  <div className="flex justify-between items-center">
                     <span className="text-neutral-500 font-light uppercase">{t.checkout.shipping}</span>
                     <span className="font-light">
                       {!currentCountry.id ? (
@@ -450,7 +393,7 @@ export default function CheckoutPage() {
                 <div className="flex justify-between items-baseline text-xs tracking-wider">
                   <span className="text-neutral-500 font-normal uppercase">{t.checkout.finalTotal}</span>
                   <span className="text-base font-medium text-[#B99558]">
-                    {formatPrice(finalTotalConverted)}
+                    {isShippingAvailable ? formatPrice(finalTotalConverted) : "—"}
                   </span>
                 </div>
 
@@ -467,8 +410,8 @@ export default function CheckoutPage() {
 
                 <button
                   type="submit"
-                  disabled={submitting || cartItems.length === 0 || (currentCountry.id !== "" && !isShippingAvailable)}
-                  className={`w-full py-4 text-[10px] tracking-[0.2em] uppercase font-light transition-all duration-500 rounded-[2px] ${submitting || cartItems.length === 0 || (currentCountry.id !== "" && !isShippingAvailable)
+                  disabled={submitting || cartItems.length === 0 || !isShippingAvailable}
+                  className={`w-full py-4 text-[10px] tracking-[0.2em] uppercase font-light transition-all duration-500 rounded-[2px] ${submitting || cartItems.length === 0 || !isShippingAvailable
                     ? "bg-neutral-100 text-neutral-400 cursor-not-allowed"
                     : "bg-[#351E28] text-[#FFFFF4] hover:bg-[#B99558] cursor-pointer"
                     }`}

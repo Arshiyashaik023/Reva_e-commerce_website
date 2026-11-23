@@ -1,55 +1,20 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
 import { Logo } from "./components/Logo";
 import { NavLinks } from "./components/NavLinks";
 import { CountrySelector } from "./components/CountrySelector";
 import { LanguageSelector } from "./components/LanguageSelector";
 import { InstagramLink } from "./components/InstagramLink";
 import { InlineSearch } from "./components/InlineSearch";
+import { MobileSearch } from "./components/MobileSearch";
 import { CartIcon } from "./components/CartIcon";
-import { Search, X } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { Search } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 
 export function Navbar() {
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
-  const mobileSearchRef = useRef<HTMLDivElement>(null);
-
-  // Close mobile search on click outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        mobileSearchRef.current &&
-        !mobileSearchRef.current.contains(e.target as Node)
-      ) {
-        setIsMobileSearchOpen(false);
-      }
-    };
-
-    if (isMobileSearchOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isMobileSearchOpen]);
-
-  // Handle escape key on mobile search
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsMobileSearchOpen(false);
-      }
-    };
-
-    if (isMobileSearchOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isMobileSearchOpen]);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full flex items-center justify-center h-20 lg:h-24 bg-[#351E28] border-b border-[#FFFFF4]/5 shadow-sm">
@@ -125,35 +90,10 @@ export function Navbar() {
         </div>
 
         {/* MOBILE SEARCH DROPDOWN */}
-        <AnimatePresence>
-          {isMobileSearchOpen && (
-            <motion.div
-              ref={mobileSearchRef}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 60, opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-              className="absolute top-full left-0 right-0 z-40 bg-[#351E28] border-b border-[#FFFFF4]/10 px-6 flex items-center overflow-hidden"
-            >
-              <div className="relative flex items-center w-full h-9 border border-[#FFFFF4]/20 focus-within:border-[#FFFFF4]/50 px-3 transition-colors duration-300">
-                <Search className="w-3.5 h-3.5 text-[#FFFFF4]/60 mr-2 flex-shrink-0" strokeWidth={1.5} />
-                <input
-                  type="text"
-                  placeholder="SEARCH..."
-                  className="w-full text-[10px] bg-transparent border-none outline-none text-[#FFFFF4] placeholder:text-[#FFFFF4]/40 font-light tracking-[0.15em] uppercase"
-                  autoFocus
-                />
-                <button
-                  onClick={() => setIsMobileSearchOpen(false)}
-                  aria-label="Close search"
-                  className="text-[#FFFFF4]/60 hover:text-[#FFFFF4] p-0.5 ml-2 flex-shrink-0 cursor-pointer outline-none"
-                >
-                  <X className="w-3.5 h-3.5" strokeWidth={1.5} />
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <MobileSearch
+          isOpen={isMobileSearchOpen}
+          onClose={() => setIsMobileSearchOpen(false)}
+        />
         
       </div>
     </header>
