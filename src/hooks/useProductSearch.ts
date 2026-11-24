@@ -11,6 +11,11 @@ export interface SearchProduct {
   slug: string;
   price: number;
   category_id: number;
+  discount_price?: number | null;
+  discount_active?: boolean | null;
+  discount_label?: string | null;
+  discount_start_at?: string | null;
+  discount_end_at?: string | null;
   image_url: string | null;
 }
 
@@ -57,7 +62,7 @@ export function useProductSearch() {
 
         const { data: products, error: prodErr } = await supabase
           .from("products")
-          .select("id, name_en, name_tr, name_ar, slug, price, category_id")
+          .select("id, name_en, name_tr, name_ar, slug, price, category_id, discount_price, discount_active, discount_label, discount_start_at, discount_end_at")
           .eq("active", true)
           .or(productFilter)
           .order("display_order", { ascending: true })

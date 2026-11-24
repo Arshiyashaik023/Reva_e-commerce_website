@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
 import { useCountryCurrency } from "@/app/sections/Navbar/providers/CountryCurrencyProvider";
 import { getCategoryDisplayName } from "@/lib/categoryUtils";
+import { calculateProductDiscount } from "@/lib/discountUtils";
 
 interface Category {
   id: number;
@@ -25,6 +26,11 @@ interface Product {
   name_ar: string;
   slug: string;
   price: number;
+  discount_price?: number | null;
+  discount_active?: boolean | null;
+  discount_label?: string | null;
+  discount_start_at?: string | null;
+  discount_end_at?: string | null;
   image_url?: string;
 }
 
@@ -84,7 +90,7 @@ export default function CategoryPage() {
         // 2. Fetch Products in Category
         const { data: prodData, error: prodError } = await supabase
           .from("products")
-          .select("id, name_en, name_tr, name_ar, slug, price")
+          .select("id, name_en, name_tr, name_ar, slug, price, discount_price, discount_active, discount_label, discount_start_at, discount_end_at")
           .eq("category_id", catData.id)
           .eq("active", true)
           .order("display_order", { ascending: true });
@@ -197,40 +203,71 @@ export default function CategoryPage() {
               </div>
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-12">
-                {products.map((prod) => (
-                  <Link
-                    key={prod.id}
-                    href={`/products/${prod.slug}`}
-                    className="group flex flex-col focus-visible:outline-none p-1.5 sm:p-2 border border-transparent transition-all duration-300 hover:shadow-[0_0_15px_rgba(185,149,88,0.12)] hover:bg-[#B99558]/3 rounded-[2px]"
-                  >
-                    {/* Image Container with Zoom effect */}
-                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-neutral-50 mb-3 sm:mb-4">
-                      {prod.image_url ? (
-                        <Image
-                          src={prod.image_url}
-                          alt={getProductName(prod)}
-                          fill
-                          sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-                          className="object-cover transition-transform duration-[600ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-[1.03]"
-                          priority={products.indexOf(prod) < 4}
-                        />
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center text-xs text-neutral-400 font-light">
-                          NO IMAGE
+                {products.map((prod, index) => {
+                  const discount = calculateProductDiscount(prod);
+                  return (
+                    <Link
+                      key={prod.id}
+                      href={`/products/${prod.slug}`}
+                      className="group flex flex-col focus-visible:outline-none p-1.5 sm:p-2 border border-transparent transition-all duration-300 hover:shadow-[0_0_15px_rgba(185,149,88,0.12)] hover:bg-[#B99558]/3 rounded-[2px] relative"
+                    >
+                      {/* Image Container with Zoom effect */}
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-neutral-50 mb-3 sm:mb-4">
+                        {prod.image_url ? (
+                          <Image
+                            src={prod.image_url}
+                            alt={getProductName(prod)}
+                            fill
+                            sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
+                            className="object-cover transition-transform duration-[600ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-[1.03]"
+                            priority={index < 4}
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center text-xs text-neutral-400 font-light">
+                            NO IMAGE
+                          </div>
+                        )}
+
+                        {/* Discount Badges */}
+                        {discount.hasDiscount && (
+                          <div className="absolute top-2 left-2 z-10 flex flex-col gap-1 items-start">
+                            <span className="bg-[#351E28] text-[#FFFFF4] text-[9px] sm:text-[10px] tracking-wider uppercase px-2 py-0.5 font-light shadow-sm">
+                              -{discount.discountPercentage}%
+                            </span>
+                            {discount.discountLabel && (
+                              <span className="bg-[#B99558] text-[#351E28] text-[8px] sm:text-[9px] tracking-widest uppercase px-1.5 py-0.5 font-medium shadow-sm">
+                                {discount.discountLabel}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Product Metadata */}
+                      <div className="text-center flex flex-col gap-1 px-1">
+                        <h2 className="text-[12px] sm:text-sm font-light tracking-widest text-[#351E28] uppercase group-hover:text-[#B99558] transition-colors duration-300 line-clamp-1">
+                          {getProductName(prod)}
+                        </h2>
+                        <div className="flex items-center justify-center gap-2 flex-wrap">
+                          {discount.hasDiscount ? (
+                            <>
+                              <span className="text-[11px] sm:text-[13px] font-medium text-[#B99558] tracking-wider">
+                                {formatPrice(convertPrice(discount.effectivePrice, "TRY"))}
+                              </span>
+                              <span className="text-[10px] sm:text-[11px] font-light text-neutral-400 line-through tracking-wider">
+                                {formatPrice(convertPrice(discount.originalPrice, "TRY"))}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-[11px] sm:text-[13px] font-light text-[#351E28]/70 tracking-wider">
+                              {formatPrice(convertPrice(prod.price, "TRY"))}
+                            </span>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    {/* Product Metadata */}
-                    <div className="text-center flex flex-col gap-1 px-1">
-                      <h2 className="text-[12px] sm:text-sm font-light tracking-widest text-[#351E28] uppercase group-hover:text-[#B99558] transition-colors duration-300 line-clamp-1">
-                        {getProductName(prod)}
-                      </h2>
-                      <span className="text-[11px] sm:text-[13px] font-light text-[#351E28]/70 tracking-wider">
-                        {formatPrice(convertPrice(prod.price, "TRY"))}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             )
           )}

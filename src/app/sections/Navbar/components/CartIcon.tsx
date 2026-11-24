@@ -20,6 +20,8 @@ export function CartIcon() {
     updateQuantity, 
     cartCount, 
     cartSubtotalTry, 
+    cartOriginalSubtotalTry,
+    cartDiscountTotalTry,
     isCartOpen, 
     setIsCartOpen 
   } = useCart();
@@ -157,9 +159,23 @@ export function CartIcon() {
                               <p className="text-[10px] text-[#FFFFF4]/50 tracking-wider mt-1 uppercase">
                                 {t.cart.color}: {item.colorName} / {t.cart.size}: {item.sizeName}
                               </p>
-                              <p className="text-xs font-light text-[#B99558] mt-2">
-                                {formatPrice(convertedPrice)}
-                              </p>
+                              <div className="flex items-baseline gap-2 mt-2 flex-wrap">
+                                <span className="text-xs font-light text-[#B99558]">
+                                  {formatPrice(convertedPrice)}
+                                </span>
+                                {item.originalPriceTry && item.originalPriceTry > item.priceTry && (
+                                  <>
+                                    <span className="text-[10px] text-[#FFFFF4]/40 line-through">
+                                      {formatPrice(convertPrice(item.originalPriceTry, "TRY"))}
+                                    </span>
+                                    {item.discountLabel && (
+                                      <span className="text-[8px] uppercase tracking-wider text-[#B99558] border border-[#B99558]/30 px-1 py-0.2 rounded-[1px]">
+                                        {item.discountLabel}
+                                      </span>
+                                    )}
+                                  </>
+                                )}
+                              </div>
                             </div>
 
                             {/* Qty and Remove */}
@@ -205,9 +221,31 @@ export function CartIcon() {
 
               {/* Footer (Subtotal and buttons) */}
               {cartItems.length > 0 && (
-                <div className="pt-6 border-t border-[#FFFFF4]/10 flex flex-col gap-4">
+                <div className="pt-6 border-t border-[#FFFFF4]/10 flex flex-col gap-3">
+                  {cartDiscountTotalTry > 0 && (
+                    <div className="flex items-center justify-between text-xs tracking-wider">
+                      <span className="uppercase font-light text-[#FFFFF4]/60">{t.cart.subtotal}</span>
+                      <span className="font-light text-[#FFFFF4]/50 line-through">
+                        {formatPrice(convertPrice(cartOriginalSubtotalTry, "TRY"))}
+                      </span>
+                    </div>
+                  )}
+
+                  {cartDiscountTotalTry > 0 && (
+                    <div className="flex items-center justify-between text-xs tracking-wider text-emerald-400">
+                      <span className="uppercase font-light">
+                        {currentLanguage.code === "ar" ? "الخصم" : currentLanguage.code === "tr" ? "İndirim" : "Discount"}
+                      </span>
+                      <span className="font-light">
+                        -{formatPrice(convertPrice(cartDiscountTotalTry, "TRY"))}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between text-xs tracking-wider">
-                    <span className="uppercase font-light text-[#FFFFF4]/60">{t.cart.subtotal}</span>
+                    <span className="uppercase font-light text-[#FFFFF4]/80">
+                      {cartDiscountTotalTry > 0 ? (currentLanguage.code === "ar" ? "المجموع بعد الخصم" : currentLanguage.code === "tr" ? "İndirimli Ara Toplam" : "Total Subtotal") : t.cart.subtotal}
+                    </span>
                     <span className="font-normal text-[#B99558]">
                       {formatPrice(convertPrice(cartSubtotalTry, "TRY"))}
                     </span>

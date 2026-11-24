@@ -48,27 +48,19 @@ export default function ContactPage() {
     
     setStatus("sending");
 
-    // Map internal key to English DB subject value exactly as requested:
-    // Order Inquiry, Product Question, Return/Exchange, Other
-    let dbSubject = "Other";
-    if (formData.subject === "order") dbSubject = "Order Inquiry";
-    else if (formData.subject === "product") dbSubject = "Product Question";
-    else if (formData.subject === "return") dbSubject = "Return/Exchange";
-
     try {
-      const { supabase } = await import("@/lib/supabase");
-      const { error } = await supabase.from("contact_messages").insert([
-        {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           name: formData.name.trim(),
           email: formData.email.trim(),
-          subject: dbSubject,
+          subject: formData.subject,
           message: formData.message.trim(),
-          status: "new",
-        },
-      ]);
+        }),
+      });
 
-      if (error) {
-        console.error("Supabase Error submitting contact message:", error);
+      if (!response.ok) {
         setStatus("error");
       } else {
         setStatus("success");

@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
 import { useCountryCurrency } from "@/app/sections/Navbar/providers/CountryCurrencyProvider";
 import { useCart } from "@/app/sections/Navbar";
+import { calculateProductDiscount } from "@/lib/discountUtils";
 
 interface Product {
   id: number;
@@ -22,6 +23,11 @@ interface Product {
   description_ar: string;
   price: number;
   category_id: number;
+  discount_price?: number | null;
+  discount_active?: boolean | null;
+  discount_label?: string | null;
+  discount_start_at?: string | null;
+  discount_end_at?: string | null;
 }
 
 interface ProductImage {
@@ -203,7 +209,7 @@ export default function ProductDetailPage() {
         // 3. Fetch Related Products (same category, active, limit 4)
         const { data: relData, error: relError } = await supabase
           .from("products")
-          .select("id, name_en, name_tr, name_ar, description_en, description_tr, description_ar, slug, price, category_id")
+          .select("id, name_en, name_tr, name_ar, description_en, description_tr, description_ar, slug, price, category_id, discount_price, discount_active, discount_label, discount_start_at, discount_end_at")
           .eq("category_id", prodData.category_id)
           .neq("id", prodData.id)
           .eq("active", true)
@@ -333,6 +339,8 @@ export default function ProductDetailPage() {
       return;
     }
 
+    const discount = calculateProductDiscount(product);
+
     const item = {
       productId: product.id,
       variantId: variant.id,
@@ -343,7 +351,10 @@ export default function ProductDetailPage() {
       colorName: selectedColor.name,
       sizeName: selectedSize.name,
       quantity: 1,
-      priceTry: product.price,
+      priceTry: discount.effectivePrice,
+      originalPriceTry: discount.originalPrice,
+      discountAmountTry: discount.originalPrice - discount.effectivePrice,
+      discountLabel: discount.discountLabel,
       weightKg: (product as any).weight_kg || 0.8,
       imageUrl: images[0]?.image_url || "",
       stock: variant.stock_quantity
@@ -393,6 +404,7 @@ export default function ProductDetailPage() {
 
   const isOutOfStock = isEntireProductOutOfStock();
   const currentStock = getSelectedVariantStock();
+  const discount = product ? calculateProductDiscount(product) : null;
 
   return (
     <>
@@ -439,6 +451,20 @@ export default function ProductDetailPage() {
                     {t.outOfStock}
                   </div>
                 )}
+
+                {/* Discount Badge */}
+                {discount?.hasDiscount && (
+                  <div className="absolute top-4 right-4 z-10 flex flex-col gap-1 items-end">
+                    <span className="bg-[#351E28] text-[#FFFFF4] text-[10px] tracking-[0.2em] uppercase px-3 py-1 font-light shadow-md">
+                      -{discount.discountPercentage}%
+                    </span>
+                    {discount.discountLabel && (
+                      <span className="bg-[#B99558] text-[#351E28] text-[9px] tracking-widest uppercase px-2 py-0.5 font-medium shadow-md">
+                        {discount.discountLabel}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Thumbnails Grid - kept close below the image to reduce scroll height */}
@@ -468,13 +494,34 @@ export default function ProductDetailPage() {
             <div className={`lg:col-span-5 flex flex-col gap-5 ${isAr ? "text-right" : "text-left"}`} dir={isAr ? "rtl" : "ltr"}>
 
               {/* Product Title & Price */}
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <h1 className="text-xl sm:text-2xl lg:text-3xl font-serif font-extralight uppercase tracking-wider leading-tight text-[#351E28]">
                   {getProductField("name")}
                 </h1>
-                <span className="text-base lg:text-lg font-light text-[#B99558] tracking-widest">
-                  {formatPrice(convertPrice(product.price, "TRY"))}
-                </span>
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  {discount?.hasDiscount ? (
+                    <>
+                      <span className="text-lg lg:text-xl font-medium text-[#B99558] tracking-widest">
+                        {formatPrice(convertPrice(discount.effectivePrice, "TRY"))}
+                      </span>
+                      <span className="text-sm lg:text-base font-light text-neutral-400 line-through tracking-wider">
+                        {formatPrice(convertPrice(discount.originalPrice, "TRY"))}
+                      </span>
+                      <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[2px] tracking-wider">
+                        -{discount.discountPercentage}%
+                      </span>
+                      {discount.discountLabel && (
+                        <span className="text-[10px] uppercase font-light text-[#B99558] tracking-widest border border-[#B99558]/30 px-2 py-0.5 rounded-[2px]">
+                          {discount.discountLabel}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-base lg:text-lg font-light text-[#B99558] tracking-widest">
+                      {formatPrice(convertPrice(product.price, "TRY"))}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="h-[1px] w-full bg-neutral-100" />
@@ -611,35 +658,59 @@ export default function ProductDetailPage() {
                 {t.youMayAlsoLike}
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                {relatedProducts.map((rel) => (
-                  <Link
-                    key={rel.id}
-                    href={`/products/${rel.slug}`}
-                    className="group flex flex-col text-center p-1.5 sm:p-2 border border-transparent transition-all duration-300 hover:shadow-[0_0_15px_rgba(185,149,88,0.12)] hover:bg-[#B99558]/3 rounded-[2px]"
-                  >
-                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-neutral-50 mb-3 border border-neutral-100">
-                      {rel.image_url ? (
-                        <Image
-                          src={rel.image_url}
-                          alt={getRelatedProductName(rel)}
-                          fill
-                          sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
-                          className="object-cover transition-transform duration-[600ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center text-xs text-neutral-400 font-light">
-                          NO IMAGE
-                        </div>
-                      )}
-                    </div>
-                    <h3 className="text-xs tracking-widest font-light text-[#351E28] uppercase group-hover:text-[#B99558] transition-colors duration-300 line-clamp-1">
-                      {getRelatedProductName(rel)}
-                    </h3>
-                    <span className="text-[12px] font-light text-neutral-400 mt-1">
-                      {formatPrice(convertPrice(rel.price, "TRY"))}
-                    </span>
-                  </Link>
-                ))}
+                {relatedProducts.map((rel) => {
+                  const relDiscount = calculateProductDiscount(rel);
+                  return (
+                    <Link
+                      key={rel.id}
+                      href={`/products/${rel.slug}`}
+                      className="group flex flex-col text-center p-1.5 sm:p-2 border border-transparent transition-all duration-300 hover:shadow-[0_0_15px_rgba(185,149,88,0.12)] hover:bg-[#B99558]/3 rounded-[2px] relative"
+                    >
+                      <div className="relative aspect-[3/4] w-full overflow-hidden bg-neutral-50 mb-3 border border-neutral-100">
+                        {rel.image_url ? (
+                          <Image
+                            src={rel.image_url}
+                            alt={getRelatedProductName(rel)}
+                            fill
+                            sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
+                            className="object-cover transition-transform duration-[600ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 flex items-center justify-center text-xs text-neutral-400 font-light">
+                            NO IMAGE
+                          </div>
+                        )}
+
+                        {relDiscount.hasDiscount && (
+                          <div className="absolute top-2 left-2 z-10 flex flex-col gap-1 items-start">
+                            <span className="bg-[#351E28] text-[#FFFFF4] text-[9px] tracking-wider uppercase px-1.5 py-0.5 font-light">
+                              -{relDiscount.discountPercentage}%
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <h3 className="text-xs tracking-widest font-light text-[#351E28] uppercase group-hover:text-[#B99558] transition-colors duration-300 line-clamp-1">
+                        {getRelatedProductName(rel)}
+                      </h3>
+                      <div className="flex items-center justify-center gap-2 mt-1 flex-wrap">
+                        {relDiscount.hasDiscount ? (
+                          <>
+                            <span className="text-[12px] font-medium text-[#B99558]">
+                              {formatPrice(convertPrice(relDiscount.effectivePrice, "TRY"))}
+                            </span>
+                            <span className="text-[11px] font-light text-neutral-400 line-through">
+                              {formatPrice(convertPrice(relDiscount.originalPrice, "TRY"))}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-[12px] font-light text-neutral-400">
+                            {formatPrice(convertPrice(rel.price, "TRY"))}
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           )}

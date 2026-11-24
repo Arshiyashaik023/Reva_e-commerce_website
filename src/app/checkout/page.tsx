@@ -9,11 +9,17 @@ import { useCart } from "@/app/sections/Navbar/providers/CartProvider";
 import { useCountryCurrency } from "@/app/sections/Navbar/providers/CountryCurrencyProvider";
 import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
 import { useShippingRate } from "@/hooks/useShippingRate";
-import { supabase } from "@/lib/supabase";
 import { translations } from "@/lib/translations";
 
 export default function CheckoutPage() {
-  const { cartItems, cartSubtotalTry, cartCount, clearCart } = useCart();
+  const {
+    cartItems,
+    cartSubtotalTry,
+    cartOriginalSubtotalTry,
+    cartDiscountTotalTry,
+    cartCount,
+    clearCart,
+  } = useCart();
 
   // Dynamic countries, currency converter, rates and loading are loaded directly from CountryCurrencyProvider
   const {
@@ -56,9 +62,12 @@ export default function CheckoutPage() {
   // Statuses
   const [submitting, setSubmitting] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [placedOrderNumber, setPlacedOrderNumber] = useState<string | null>(null);
 
   // Calculations
   const productSubtotalConverted = convertPrice(cartSubtotalTry, "TRY");
+  const originalSubtotalConverted = convertPrice(cartOriginalSubtotalTry, "TRY");
+  const discountTotalConverted = convertPrice(cartDiscountTotalTry, "TRY");
   const finalTotalConverted = productSubtotalConverted + (isShippingAvailable ? shippingPriceConverted : 0);
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -71,24 +80,36 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     try {
-      // Connect and save directly into customer_info Supabase table
+      // Connect and save via secure server-side API route
       const selectedAddressCountry = countries.find((c) => c.id === addressCountryId)?.country || currentCountry.country;
 
-      const { error: insertError } = await supabase
-        .from("customer_info")
-        .insert({
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           name: fullName,
-          e_mail: email,
-          phone_no: phone,
+          email: email,
+          phone: phone,
           country: selectedAddressCountry,
-          Address: address,
+          address: address,
           city: city,
           state: stateProv || null,
-          postal_code: postalCode
-        });
+          postalCode: postalCode,
+          items: cartItems.map((item) => ({
+            productId: item.productId,
+            variantId: item.variantId,
+            quantity: item.quantity,
+          })),
+        }),
+      });
 
-      if (insertError) throw insertError;
+      const responseData = await response.json().catch(() => ({}));
 
+      if (!response.ok) {
+        throw new Error(responseData.error || "Failed to place order");
+      }
+
+      setPlacedOrderNumber(responseData.orderNumber || null);
       setOrderPlaced(true);
       clearCart();
     } catch (err: any) {
@@ -97,7 +118,7 @@ export default function CheckoutPage() {
         ? "فشل تقديم الطلب. يرجى التحقق من تفاصيل الإدخال والمحاولة مرة أخرى."
         : currentLanguage.code === "tr"
           ? "Sipariş verilemedi. Lütfen girdilerinizi kontrol edip tekrar deneyin."
-          : "Failed to place order. Please check your inputs and try again."
+          : err?.message || "Failed to place order. Please check your inputs and try again."
       );
     } finally {
       setSubmitting(false);
@@ -122,6 +143,16 @@ export default function CheckoutPage() {
             <h1 className="text-2xl font-serif uppercase tracking-wider">
               {currentLanguage.code === "ar" ? "تم استلام طلبكِ!" : currentLanguage.code === "tr" ? "Siparişiniz Alındı!" : "Order Received!"}
             </h1>
+            {placedOrderNumber && (
+              <div className="bg-neutral-50 border border-neutral-200 px-5 py-3 rounded-[2px] flex flex-col items-center gap-1">
+                <span className="text-[10px] uppercase tracking-widest text-neutral-400">
+                  {currentLanguage.code === "ar" ? "رقم الطلب" : currentLanguage.code === "tr" ? "Sipariş Numarası" : "Order Number"}
+                </span>
+                <span className="font-mono text-sm sm:text-base font-semibold text-[#B99558] tracking-widest">
+                  {placedOrderNumber}
+                </span>
+              </div>
+            )}
             <p className="text-sm font-light text-neutral-500 leading-relaxed">
               {currentLanguage.code === "ar"
                 ? "شكراً لتسوقكِ مع ريفا. تم استلام طلبكِ بنجاح وسوف نقوم بالتواصل معكِ قريباً."
@@ -345,12 +376,26 @@ export default function CheckoutPage() {
                           <p className="text-[9px] text-neutral-400 uppercase">
                             {t.cart.color}: {item.colorName} / {t.cart.size}: {item.sizeName}
                           </p>
-                          <p className="text-[10px] text-[#351E28]/70 mt-1">
-                            {t.cart.quantity}: {item.quantity}
-                          </p>
-                          <p className="text-[9px] text-neutral-400 italic mt-0.5">
-                            {formatPrice(priceConverted)} {currentLanguage.code === "ar" ? "لكل قطعة" : currentLanguage.code === "tr" ? "adet" : "each"}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] text-[#351E28]/70 mt-1">
+                              {t.cart.quantity}: {item.quantity}
+                            </span>
+                            {item.discountLabel && (
+                              <span className="text-[8px] uppercase tracking-wider text-[#B99558] border border-[#B99558]/30 px-1 rounded-[1px] mt-1">
+                                {item.discountLabel}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-baseline gap-1.5 mt-0.5">
+                            <span className="text-[9px] text-neutral-400 italic">
+                              {formatPrice(priceConverted)} {currentLanguage.code === "ar" ? "لكل قطعة" : currentLanguage.code === "tr" ? "adet" : "each"}
+                            </span>
+                            {item.originalPriceTry && item.originalPriceTry > item.priceTry && (
+                              <span className="text-[9px] text-neutral-400 line-through">
+                                {formatPrice(convertPrice(item.originalPriceTry, "TRY"))}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <span className="text-xs font-medium whitespace-nowrap text-[#351E28]">
                           {formatPrice(priceConverted * item.quantity)}
@@ -366,8 +411,28 @@ export default function CheckoutPage() {
                 <div className="flex flex-col gap-3 text-xs tracking-wider">
                   <div className="flex justify-between items-center">
                     <span className="text-neutral-500 font-light uppercase">{t.cart.subtotal}</span>
-                    <span className="font-light">{formatPrice(productSubtotalConverted)}</span>
+                    <span className={`font-light ${discountTotalConverted > 0 ? "line-through text-neutral-400" : ""}`}>
+                      {formatPrice(discountTotalConverted > 0 ? originalSubtotalConverted : productSubtotalConverted)}
+                    </span>
                   </div>
+
+                  {discountTotalConverted > 0 && (
+                    <div className="flex justify-between items-center text-emerald-600">
+                      <span className="font-light uppercase">
+                        {currentLanguage.code === "ar" ? "الخصم" : currentLanguage.code === "tr" ? "İndirim" : "Discount"}
+                      </span>
+                      <span className="font-light">-{formatPrice(discountTotalConverted)}</span>
+                    </div>
+                  )}
+
+                  {discountTotalConverted > 0 && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-neutral-600 font-light uppercase">
+                        {currentLanguage.code === "ar" ? "المجموع بعد الخصم" : currentLanguage.code === "tr" ? "İndirimli Ara Toplam" : "Discounted Subtotal"}
+                      </span>
+                      <span className="font-medium text-[#351E28]">{formatPrice(productSubtotalConverted)}</span>
+                    </div>
+                  )}
 
                   <div className="flex justify-between items-center">
                     <span className="text-neutral-500 font-light uppercase">{t.checkout.shipping}</span>
@@ -403,7 +468,10 @@ export default function CheckoutPage() {
                     <span className="font-normal uppercase tracking-wider text-[8px] mb-1">
                       {currentLanguage.code === "ar" ? "تفاصيل الطلب الأصلية" : currentLanguage.code === "tr" ? "Orijinal Sipariş Detayları" : "Original Order Details"}
                     </span>
-                    <span>Product Subtotal: {cartSubtotalTry} TRY</span>
+                    <span>Subtotal: {cartSubtotalTry} TRY</span>
+                    {cartDiscountTotalTry > 0 && (
+                      <span>Discount: {cartDiscountTotalTry} TRY</span>
+                    )}
                     <span>Shipping Amount: {shippingPrice} {shippingCurrency}</span>
                   </div>
                 )}

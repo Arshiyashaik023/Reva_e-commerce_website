@@ -13,6 +13,9 @@ export interface CartItem {
   sizeName: string;
   quantity: number;
   priceTry: number;
+  originalPriceTry?: number;
+  discountAmountTry?: number;
+  discountLabel?: string | null;
   weightKg: number;
   imageUrl: string;
   stock: number;
@@ -26,6 +29,8 @@ interface CartContextType {
   clearCart: () => void;
   cartCount: number;
   cartSubtotalTry: number;
+  cartOriginalSubtotalTry: number;
+  cartDiscountTotalTry: number;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
 }
@@ -76,7 +81,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         };
       }
       const updated = [...cartItems];
-      updated[existingIndex].quantity = newQty;
+      updated[existingIndex] = {
+        ...updated[existingIndex],
+        ...item,
+        quantity: newQty,
+      };
       setCartItems(updated);
     } else {
       if (item.quantity > item.stock) {
@@ -123,6 +132,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const cartSubtotalTry = cartItems.reduce((acc, item) => acc + (item.priceTry * item.quantity), 0);
+  const cartOriginalSubtotalTry = cartItems.reduce(
+    (acc, item) => acc + ((item.originalPriceTry ?? item.priceTry) * item.quantity),
+    0
+  );
+  const cartDiscountTotalTry = Math.max(0, cartOriginalSubtotalTry - cartSubtotalTry);
 
   return (
     <CartContext.Provider
@@ -134,6 +148,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         cartCount,
         cartSubtotalTry,
+        cartOriginalSubtotalTry,
+        cartDiscountTotalTry,
         isCartOpen,
         setIsCartOpen,
       }}

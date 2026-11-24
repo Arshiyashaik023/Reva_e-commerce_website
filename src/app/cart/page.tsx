@@ -12,7 +12,15 @@ import { useShippingRate } from "@/hooks/useShippingRate";
 import { translations } from "@/lib/translations";
 
 export default function CartPage() {
-  const { cartItems, updateQuantity, removeFromCart, cartSubtotalTry, cartCount } = useCart();
+  const {
+    cartItems,
+    updateQuantity,
+    removeFromCart,
+    cartSubtotalTry,
+    cartOriginalSubtotalTry,
+    cartDiscountTotalTry,
+    cartCount,
+  } = useCart();
   const { currentCountry, convertPrice, formatPrice } = useCountryCurrency();
   const { currentLanguage } = useLanguage();
 
@@ -26,6 +34,8 @@ export default function CartPage() {
   const t = translations[currentLanguage.code as keyof typeof translations] || translations.en;
 
   const productSubtotalConverted = convertPrice(cartSubtotalTry, "TRY");
+  const originalSubtotalConverted = convertPrice(cartOriginalSubtotalTry, "TRY");
+  const discountTotalConverted = convertPrice(cartDiscountTotalTry, "TRY");
   const finalTotalConverted = productSubtotalConverted + (isShippingAvailable ? shippingPriceConverted : 0);
 
   const getItemName = (item: any) => {
@@ -144,8 +154,20 @@ export default function CartPage() {
                       </div>
 
                       {/* Desktop Price */}
-                      <div className="hidden md:block col-span-2 text-center text-xs font-light">
-                        {formatPrice(unitPriceConverted)}
+                      <div className="hidden md:flex col-span-2 flex-col items-center justify-center text-xs font-light">
+                        <span>{formatPrice(unitPriceConverted)}</span>
+                        {item.originalPriceTry && item.originalPriceTry > item.priceTry && (
+                          <div className="flex items-center gap-1 mt-0.5">
+                            <span className="text-[10px] text-neutral-400 line-through">
+                              {formatPrice(convertPrice(item.originalPriceTry, "TRY"))}
+                            </span>
+                            {item.discountLabel && (
+                              <span className="text-[8px] uppercase tracking-wider text-[#B99558] border border-[#B99558]/30 px-1 rounded-[1px]">
+                                {item.discountLabel}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       {/* Desktop Qty */}
@@ -190,7 +212,14 @@ export default function CartPage() {
 
                       {/* Mobile Pricing Details */}
                       <div className="flex justify-between items-baseline md:hidden mt-2 border-t border-neutral-50 pt-2 text-xs">
-                        <span className="text-neutral-400 font-light">{t.cart.price}: {formatPrice(unitPriceConverted)}</span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-neutral-400 font-light">{t.cart.price}: {formatPrice(unitPriceConverted)}</span>
+                          {item.originalPriceTry && item.originalPriceTry > item.priceTry && (
+                            <span className="text-[10px] text-neutral-400 line-through">
+                              {formatPrice(convertPrice(item.originalPriceTry, "TRY"))}
+                            </span>
+                          )}
+                        </div>
                         <span className="font-semibold text-[#351E28]">{t.cart.total}: {formatPrice(lineTotalConverted)}</span>
                       </div>
                     </div>
@@ -208,8 +237,28 @@ export default function CartPage() {
                 <div className="flex flex-col gap-3 text-xs tracking-wider">
                   <div className="flex justify-between items-center">
                     <span className="text-neutral-500 font-light uppercase">{t.cart.subtotal}</span>
-                    <span className="font-light">{formatPrice(productSubtotalConverted)}</span>
+                    <span className={`font-light ${discountTotalConverted > 0 ? "line-through text-neutral-400" : ""}`}>
+                      {formatPrice(discountTotalConverted > 0 ? originalSubtotalConverted : productSubtotalConverted)}
+                    </span>
                   </div>
+
+                  {discountTotalConverted > 0 && (
+                    <div className="flex justify-between items-center text-emerald-600">
+                      <span className="font-light uppercase">
+                        {currentLanguage.code === "ar" ? "الخصم" : currentLanguage.code === "tr" ? "İndirim" : "Discount"}
+                      </span>
+                      <span className="font-light">-{formatPrice(discountTotalConverted)}</span>
+                    </div>
+                  )}
+
+                  {discountTotalConverted > 0 && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-neutral-600 font-light uppercase">
+                        {currentLanguage.code === "ar" ? "المجموع بعد الخصم" : currentLanguage.code === "tr" ? "İndirimli Ara Toplam" : "Discounted Subtotal"}
+                      </span>
+                      <span className="font-medium text-[#351E28]">{formatPrice(productSubtotalConverted)}</span>
+                    </div>
+                  )}
 
                   <div className="flex justify-between items-center">
                     <span className="text-neutral-500 font-light uppercase">{t.checkout.shipping}</span>

@@ -33,24 +33,22 @@ export default function Footer() {
     setStatus("subscribing");
 
     try {
-      const { supabase } = await import("@/lib/supabase");
-      const { error } = await supabase.from("newsletter_subscribers").insert([
-        {
-          email: cleanEmail,
-        },
-      ]);
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail }),
+      });
 
-      if (error) {
-        console.error("Supabase error subscribing to newsletter:", error);
-        if (error.code === "23505") { // Unique constraint violation code
-          setStatus("duplicate");
-        } else {
-          setStatus("error");
-        }
-      } else {
+      const data = await response.json().catch(() => ({}));
+
+      if (data.status === "duplicate") {
+        setStatus("duplicate");
+      } else if (response.ok) {
         setStatus("success");
         setEmail("");
         setTimeout(() => setStatus("idle"), 5000);
+      } else {
+        setStatus("error");
       }
     } catch (err) {
       console.error("Error subscribing to newsletter:", err);

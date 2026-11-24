@@ -9,6 +9,7 @@ import { useProductSearch, SearchProduct } from "@/hooks/useProductSearch";
 import { useLanguage } from "../providers/LanguageProvider";
 import { useCountryCurrency } from "../providers/CountryCurrencyProvider";
 import { translations } from "@/lib/translations";
+import { calculateProductDiscount } from "@/lib/discountUtils";
 
 interface MobileSearchProps {
   isOpen: boolean;
@@ -142,7 +143,7 @@ export function MobileSearch({ isOpen, onClose }: MobileSearchProps) {
               {!loading && results.length > 0 && (
                 <div className="divide-y divide-[#FFFFF4]/10 p-2">
                   {results.map((prod) => {
-                    const priceConverted = convertPrice(prod.price, "TRY");
+                    const discount = calculateProductDiscount(prod);
                     return (
                       <Link
                         key={prod.id}
@@ -163,14 +164,32 @@ export function MobileSearch({ isOpen, onClose }: MobileSearchProps) {
                               NO IMAGE
                             </div>
                           )}
+                          {discount.hasDiscount && (
+                            <span className="absolute top-1 left-1 bg-[#351E28] text-[#FFFFF4] text-[8px] px-1 py-0.2 font-light">
+                              -{discount.discountPercentage}%
+                            </span>
+                          )}
                         </div>
                         <div className="flex-grow min-w-0 flex flex-col gap-0.5">
                           <h4 className="text-xs font-light text-[#FFFFF4] uppercase tracking-wider truncate group-hover:text-[#B99558] transition-colors leading-tight">
                             {getProductName(prod)}
                           </h4>
-                          <span className="text-[11px] text-[#B99558] font-light">
-                            {formatPrice(priceConverted)}
-                          </span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {discount.hasDiscount ? (
+                              <>
+                                <span className="text-[11px] text-[#B99558] font-medium">
+                                  {formatPrice(convertPrice(discount.effectivePrice, "TRY"))}
+                                </span>
+                                <span className="text-[10px] text-[#FFFFF4]/40 line-through">
+                                  {formatPrice(convertPrice(discount.originalPrice, "TRY"))}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-[11px] text-[#B99558] font-light">
+                                {formatPrice(convertPrice(prod.price, "TRY"))}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </Link>
                     );
