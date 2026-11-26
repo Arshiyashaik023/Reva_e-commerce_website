@@ -57,6 +57,12 @@ export default function AdminNavLinks({ onNavigate }: AdminNavLinksProps) {
 
   const isLinkActive = (href: string, exact = false) => {
     if (exact) return pathname === href;
+    if (
+      href === "/admin/content/hero" &&
+      (pathname === "/admin/content/hero" || pathname.startsWith("/admin/content/hero-slides"))
+    ) {
+      return true;
+    }
     return pathname === href || pathname.startsWith(href + "/");
   };
 
@@ -149,7 +155,7 @@ export default function AdminNavLinks({ onNavigate }: AdminNavLinksProps) {
       label: t.navigation.groups.system,
       items: [
         {
-          href: "/admin/settings",
+          href: "/admin/settings/store",
           label: t.navigation.settings,
           icon: Settings,
         },

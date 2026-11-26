@@ -198,7 +198,8 @@ export default function InstagramReels() {
           .from("instagram_reels")
           .select("id, reel_url, display_order, is_active, created_at")
           .eq("is_active", true)
-          .order("display_order", { ascending: true });
+          .order("display_order", { ascending: true })
+          .order("id", { ascending: true });
 
         if (fetchError) {
           throw fetchError;

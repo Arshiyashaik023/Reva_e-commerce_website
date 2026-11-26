@@ -194,28 +194,33 @@ export async function POST(request: Request) {
       console.error("Error fetching shipping rate:", shippingRateError);
     }
 
+    if (!shippingRateData || !shippingRateData.active) {
+      return NextResponse.json(
+        { error: `Shipping is currently unavailable for ${matchedCountry.name}. Please select an alternate destination or contact support.` },
+        { status: 400 }
+      );
+    }
+
     let shippingAmountTry = 0;
-    if (shippingRateData && shippingRateData.active) {
-      const rawShipPrice = Number(shippingRateData.shipping_price) || 0;
-      const shipCurrency = shippingRateData.currency_code || "USD";
+    const rawShipPrice = Number(shippingRateData.shipping_price) || 0;
+    const shipCurrency = shippingRateData.currency_code || "USD";
 
-      if (shipCurrency === "TRY") {
-        shippingAmountTry = rawShipPrice;
+    if (shipCurrency === "TRY") {
+      shippingAmountTry = rawShipPrice;
+    } else {
+      // Fetch exchange rates from DB to convert shipping fee accurately to base TRY
+      const { data: exRateData } = await supabase
+        .from("exchange_rates")
+        .select("currency_code, rate")
+        .eq("currency_code", shipCurrency)
+        .eq("active", true)
+        .maybeSingle();
+
+      const rate = exRateData?.rate ? Number(exRateData.rate) : null;
+      if (rate && rate > 0) {
+        shippingAmountTry = Math.round((rawShipPrice / rate) * 100) / 100;
       } else {
-        // Fetch exchange rates from DB to convert shipping fee accurately to base TRY
-        const { data: exRateData } = await supabase
-          .from("exchange_rates")
-          .select("currency_code, rate")
-          .eq("currency_code", shipCurrency)
-          .eq("active", true)
-          .maybeSingle();
-
-        const rate = exRateData?.rate ? Number(exRateData.rate) : null;
-        if (rate && rate > 0) {
-          shippingAmountTry = Math.round((rawShipPrice / rate) * 100) / 100;
-        } else {
-          shippingAmountTry = rawShipPrice;
-        }
+        shippingAmountTry = rawShipPrice;
       }
     }
 

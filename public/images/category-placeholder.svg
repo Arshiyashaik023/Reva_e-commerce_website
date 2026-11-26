@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#351E28" />
+      <stop offset="50%" stop-color="#2D1A22" />
+      <stop offset="100%" stop-color="#221319" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5C789" />
+      <stop offset="50%" stop-color="#B99558" />
+      <stop offset="100%" stop-color="#8C6D32" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="800" fill="url(#bgGrad)" />
+
+  <!-- Subtle luxury decorative border frame -->
+  <rect x="40" y="40" width="720" height="720" fill="none" stroke="#FFFFF4" stroke-opacity="0.08" stroke-width="1" />
+  <rect x="52" y="52" width="696" height="696" fill="none" stroke="url(#goldGrad)" stroke-opacity="0.25" stroke-width="0.75" />
+
+  <!-- Elegant Architectural Arches Motif (Modest Couture) -->
+  <path d="M 300 520 L 300 360 C 300 304.77 344.77 260 400 260 C 455.23 260 500 304.77 500 360 L 500 520" 
+        fill="none" stroke="url(#goldGrad)" stroke-width="1.5" stroke-opacity="0.6" />
+  <path d="M 330 520 L 330 375 C 330 336.34 361.34 305 400 305 C 438.66 305 470 336.34 470 375 L 470 520" 
+        fill="none" stroke="#FFFFF4" stroke-width="1" stroke-opacity="0.15" />
+
+  <!-- Center Accent Diamond -->
+  <polygon points="400,225 407,235 400,245 393,235" fill="url(#goldGrad)" opacity="0.8" />
+
+  <!-- Brand Typography -->
+  <text x="400" y="430" 
+        text-anchor="middle" 
+        fill="#FFFFF4" 
+        font-family="'The Seasons', 'Playfair Display', 'Didot', serif" 
+        font-size="34" 
+        font-weight="300" 
+        letter-spacing="0.3em" 
+        opacity="0.95">
+    REVA
+  </text>
+
+  <!-- Subtitle -->
+  <text x="400" y="465" 
+        text-anchor="middle" 
+        fill="url(#goldGrad)" 
+        font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" 
+        font-size="11" 
+        font-weight="400" 
+        letter-spacing="0.35em" 
+        opacity="0.9">
+    COLLECTION
+  </text>
+
+  <!-- Bottom Accent Line -->
+  <line x1="370" y1="490" x2="430" y2="490" stroke="url(#goldGrad)" stroke-width="1" opacity="0.4" />
+</svg>

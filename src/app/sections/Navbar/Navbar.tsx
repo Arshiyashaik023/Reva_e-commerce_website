@@ -8,13 +8,15 @@ import { LanguageSelector } from "./components/LanguageSelector";
 import { InstagramLink } from "./components/InstagramLink";
 import { InlineSearch } from "./components/InlineSearch";
 import { MobileSearch } from "./components/MobileSearch";
+import { MobileMenu } from "./components/MobileMenu";
 import { CartIcon } from "./components/CartIcon";
-import { Search } from "lucide-react";
+import { Search, Menu, X } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 
 export function Navbar() {
   const [isSearchActive, setIsSearchActive] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full flex items-center justify-center h-20 lg:h-24 bg-[#351E28] border-b border-[#FFFFF4]/5 shadow-sm">
@@ -62,6 +64,23 @@ export function Navbar() {
 
         {/* MOBILE & TABLET LAYOUT (below lg) */}
         <div className="flex lg:hidden items-center w-full h-full px-4 sm:px-6">
+          {/* Hamburger Menu Button */}
+          <button
+            onClick={() => {
+              setIsMobileMenuOpen((prev) => !prev);
+              setIsMobileSearchOpen(false);
+            }}
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMobileMenuOpen}
+            className="text-[#FFFFF4] hover:text-[#B99558] transition-colors p-1.5 mr-2 -ml-1 flex items-center justify-center outline-none focus-visible:ring-1 focus-visible:ring-[#B99558]/50"
+          >
+            {isMobileMenuOpen ? (
+              <X className="w-5 h-5" strokeWidth={1.5} />
+            ) : (
+              <Menu className="w-5 h-5" strokeWidth={1.5} />
+            )}
+          </button>
+
           {/* Left: Mobile Logo */}
           <div className="flex-shrink-0">
             <Logo />
@@ -77,7 +96,10 @@ export function Navbar() {
             
             {/* Mobile Search Button */}
             <button
-              onClick={() => setIsMobileSearchOpen((prev) => !prev)}
+              onClick={() => {
+                setIsMobileSearchOpen((prev) => !prev);
+                setIsMobileMenuOpen(false);
+              }}
               aria-label="Toggle mobile search dropdown"
               aria-expanded={isMobileSearchOpen}
               className="text-[#FFFFF4] hover:text-[#B99558] transition-colors duration-200 outline-none focus-visible:ring-1 focus-visible:ring-[#B99558]/50 p-1 flex items-center justify-center cursor-pointer"
@@ -93,6 +115,12 @@ export function Navbar() {
         <MobileSearch
           isOpen={isMobileSearchOpen}
           onClose={() => setIsMobileSearchOpen(false)}
+        />
+
+        {/* MOBILE NAVIGATION MENU */}
+        <MobileMenu
+          isOpen={isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
         />
         
       </div>

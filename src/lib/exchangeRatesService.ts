@@ -36,8 +36,23 @@ export async function updateExchangeRates(): Promise<{ success: boolean; count?:
 
     console.log(`Received ${rates.length} rates from Frankfurter V2.`);
 
-    // Filter only supported currencies
-    const filteredRates = rates.filter(r => SUPPORTED_CURRENCIES.includes(r.quote));
+    const supabase = getSupabaseServerClient();
+
+    // Preserve any rates manually managed by an administrator (source: 'manual')
+    const { data: manualRates } = await supabase
+      .from("exchange_rates")
+      .select("currency_code")
+      .eq("source", "manual");
+
+    const manualCodes = new Set((manualRates || []).map((r: { currency_code: string }) => r.currency_code));
+    if (manualCodes.size > 0) {
+      console.log(`Preserving ${manualCodes.size} manually configured rates: ${Array.from(manualCodes).join(", ")}`);
+    }
+
+    // Filter only supported currencies and exclude those with manual override
+    const filteredRates = rates
+      .filter(r => SUPPORTED_CURRENCIES.includes(r.quote))
+      .filter(r => !manualCodes.has(r.quote));
     
     // Always ensure base rate TRY-TRY is active and set to 1.0
     const recordsToUpsert = [
@@ -62,8 +77,6 @@ export async function updateExchangeRates(): Promise<{ success: boolean; count?:
     ];
 
     console.log(`Upserting ${recordsToUpsert.length} records into exchange_rates table...`);
-
-    const supabase = getSupabaseServerClient();
 
     // Try upserting using onConflict
     const { error: upsertError } = await supabase

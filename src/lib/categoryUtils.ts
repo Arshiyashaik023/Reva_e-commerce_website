@@ -99,3 +99,61 @@ export function getCategoryDisplayName(
   return formatSlugToTitle(slugFallback);
 }
 
+/**
+ * Curated static images for original legacy seed categories.
+ */
+export const LEGACY_CATEGORY_IMAGES: Record<string, string> = {
+  "black-abayas": "/images/collection1/black abayas.png",
+  "bride-abayas": "/images/collection1/Bridal abayas.png",
+  "colorful-abayas": "/images/collection1/colourful abayas.png",
+  "blazer-abayas": "/images/collection1/Blazer abayas.jpg",
+  "summer-abayas": "/images/collection1/Summer abayas.jpg",
+  "winter-abayas": "/images/collection1/winter abayas.jpg",
+  "traditional-abayas": "/images/collection1/Traditional abayas.jpg",
+  "dress": "/images/collection1/Dresses.jpg",
+  "dresses": "/images/collection1/Dresses.jpg",
+  "suits": "/images/collection1/Suits.png",
+  "sports-suits": "/images/collection1/sports suits.jpg",
+  "couple-suits": "/images/collection1/couple suits.jpg",
+  "shoes": "/images/collection2/shoes.jpg",
+  "bags": "/images/collection2/Bags.jpg",
+  "perfumes": "/images/collection2/perfumes.jpg",
+  "accessories": "/images/collection2/Acsessories.jpg",
+};
+
+export const NEUTRAL_CATEGORY_PLACEHOLDER = "/images/category-placeholder.svg";
+
+/**
+ * Resolves the display image URL for a category following strict Phase 6.2 priority:
+ * 1. categories.image_url when a valid URL exists.
+ * 2. Existing curated static image mapping for legacy categories without an uploaded image.
+ * 3. Neutral, generic category placeholder if neither is available.
+ *
+ * Never uses Black Abayas as universal fallback for newly created categories.
+ * Never uses unrelated product images.
+ */
+export function resolveCategoryImage(category?: {
+  slug?: string | null;
+  image_url?: string | null;
+} | null): string {
+  if (!category) return NEUTRAL_CATEGORY_PLACEHOLDER;
+
+  // 1. Highest Priority: Database image_url
+  if (
+    category.image_url &&
+    typeof category.image_url === "string" &&
+    category.image_url.trim().length > 0
+  ) {
+    return category.image_url.trim();
+  }
+
+  // 2. Secondary Priority: Curated static editorial photo for legacy seed categories
+  if (category.slug && LEGACY_CATEGORY_IMAGES[category.slug]) {
+    return LEGACY_CATEGORY_IMAGES[category.slug];
+  }
+
+  // 3. Fallback: Neutral, generic luxury category placeholder
+  return NEUTRAL_CATEGORY_PLACEHOLDER;
+}
+
+

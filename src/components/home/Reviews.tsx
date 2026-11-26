@@ -62,7 +62,8 @@ export default function Reviews() {
           .from("reviews")
           .select("id, created_at, review_image, display_order, is_active")
           .eq("is_active", true)
-          .order("display_order", { ascending: true });
+          .order("display_order", { ascending: true })
+          .order("id", { ascending: true });
 
         if (fetchError) {
           throw fetchError;

@@ -1,36 +1,26 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/app/sections/Navbar";
 import { CATEGORIES_TRANSLATIONS } from "./CategoriesTranslations";
+import { supabase } from "@/lib/supabase";
+import { getCategoryDisplayName, resolveCategoryImage, NEUTRAL_CATEGORY_PLACEHOLDER } from "@/lib/categoryUtils";
 
-interface CategoryData {
-  key: string;
+interface StoreCategory {
+  id: number;
+  name_en: string;
+  name_ar: string | null;
+  name_tr: string | null;
+  slug: string;
+  display_order: number;
+  is_active: boolean;
+  image_url?: string | null;
   image: string;
 }
 
-const SECTION_1_CATEGORIES: CategoryData[] = [
-  { key: "blackAbayas", image: "/images/collection1/black abayas.png" },
-  { key: "brideAbayas", image: "/images/collection1/Bridal abayas.png" },
-  { key: "colorfulAbayas", image: "/images/collection1/colourful abayas.png" },
-  { key: "blazerAbayas", image: "/images/collection1/Blazer abayas.jpg" },
-  { key: "summerAbayas", image: "/images/collection1/Summer abayas.jpg" },
-  { key: "winterAbayas", image: "/images/collection1/winter abayas.jpg" },
-  { key: "traditionalAbayas", image: "/images/collection1/Traditional abayas.jpg" },
-  { key: "dresses", image: "/images/collection1/Dresses.jpg" },
-  { key: "suits", image: "/images/collection1/Suits.png" },
-  { key: "sportsSuits", image: "/images/collection1/sports suits.jpg" },
-  { key: "coupleSuits", image: "/images/collection1/couple suits.jpg" },
-];
-
-const SECTION_2_CATEGORIES: CategoryData[] = [
-  { key: "shoes", image: "/images/collection2/shoes.jpg" },
-  { key: "bags", image: "/images/collection2/Bags.jpg" },
-  { key: "perfumes", image: "/images/collection2/perfumes.jpg" },
-  { key: "accessories", image: "/images/collection2/Acsessories.jpg" },
-];
+const LIFESTYLE_SLUGS = new Set(["shoes", "bags", "perfumes", "accessories"]);
 
 interface CardProps {
   name: string;
@@ -79,114 +69,243 @@ function CategoryCard({ name, image, isFeatured, shopNowText, isAr, slug }: Card
   );
 }
 
-// Convert camelCase to kebab-case
-const getSlugFromKey = (key: string) => {
-  return key.replace(/[A-Z]/g, (match) => `-${match.toLowerCase()}`);
-};
-
 export default function Categories() {
   const { currentLanguage } = useLanguage();
   const t = CATEGORIES_TRANSLATIONS[currentLanguage.code] || CATEGORIES_TRANSLATIONS.en;
   const isAr = currentLanguage.code === "ar";
 
+  const [categories, setCategories] = useState<StoreCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadCategories() {
+      try {
+        setLoading(true);
+
+        // Fetch active categories sorted strictly by display_order ASC, id ASC
+        let catData: any[] | null = null;
+        let catError: any = null;
+
+        const queryWithImage = await supabase
+          .from("categories")
+          .select("id, name_en, name_ar, name_tr, slug, display_order, is_active, image_url")
+          .eq("is_active", true)
+          .order("display_order", { ascending: true })
+          .order("id", { ascending: true });
+
+        if (queryWithImage.error && queryWithImage.error.message?.includes("image_url")) {
+          // Graceful fallback if migration not yet applied in Supabase
+          const fallbackQuery = await supabase
+            .from("categories")
+            .select("id, name_en, name_ar, name_tr, slug, display_order, is_active")
+            .eq("is_active", true)
+            .order("display_order", { ascending: true })
+            .order("id", { ascending: true });
+
+          catData = (fallbackQuery.data || []).map((c) => ({ ...c, image_url: null }));
+          catError = fallbackQuery.error;
+        } else {
+          catData = queryWithImage.data;
+          catError = queryWithImage.error;
+        }
+
+        if (catError) throw catError;
+
+        if (!catData || catData.length === 0) {
+          if (isMounted) {
+            setCategories([]);
+            setLoading(false);
+          }
+          return;
+        }
+
+        // Map category images using strict Phase 6.2 priority:
+        // 1. categories.image_url (database takes precedence)
+        // 2. Curated legacy static mapping for seed categories
+        // 3. Neutral generic placeholder
+        const mapped: StoreCategory[] = catData.map((c) => ({
+          ...c,
+          image: resolveCategoryImage(c),
+        }));
+
+        if (isMounted) {
+          setCategories(mapped);
+          setLoading(false);
+        }
+      } catch (err) {
+        console.error("Error loading categories on homepage:", err);
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCategories();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Split into Section 1 (Garments/Apparel) and Section 2 (Lifestyle)
+  const section1Categories = categories.filter((c) => !LIFESTYLE_SLUGS.has(c.slug));
+  const section2Categories = categories.filter((c) => LIFESTYLE_SLUGS.has(c.slug));
+
+  const getCatTitle = (cat: StoreCategory) => {
+    return getCategoryDisplayName(cat, currentLanguage.code, cat.slug);
+  };
+
+  if (loading) {
+    return (
+      <section className="bg-white pt-[40px] md:pt-[55px] xl:pt-[75px] pb-[10px] md:pb-[15px] xl:pb-[20px] w-full flex flex-col overflow-hidden">
+        <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16 flex flex-col">
+          <div className="text-center mb-8 sm:mb-12 md:mb-14 max-w-2xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl lg:text-[44px] text-[#351E28] font-serif font-extralight leading-tight">
+              {t.sections.section1.heading}
+            </h2>
+            <p className="text-sm md:text-[15px] text-[#351E28]/60 tracking-wider font-light mt-3 sm:mt-4">
+              {t.sections.section1.subheading}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-[14px] md:gap-[18px] xl:gap-[14px]">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <div key={n} className="aspect-square bg-neutral-100 animate-pulse" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // If no active categories exist at all
+  if (categories.length === 0) {
+    return null;
+  }
+
   return (
-    <section className="bg-white pt-[40px] md:pt-[55px] xl:pt-[75px] pb-[10px] md:pb-[15px] xl:pb-[20px] w-full flex flex-col overflow-hidden">
-      <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16 flex flex-col">
-        <div className="text-center mb-8 sm:mb-12 md:mb-14 max-w-2xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl lg:text-[44px] text-[#351E28] font-serif font-extralight leading-tight">
-            {t.sections.section1.heading}
-          </h2>
-          <p className="text-sm md:text-[15px] text-[#351E28]/60 tracking-wider font-light mt-3 sm:mt-4">
-            {t.sections.section1.subheading}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-[14px] md:gap-[18px] xl:gap-[14px]">
-          {/* Mobile & Tablet: First 2 cards as normal items (same size as rest) */}
-          <div className="col-span-1 xl:hidden">
-            <CategoryCard
-              name={t.sections.section1.categories.blackAbayas}
-              image={SECTION_1_CATEGORIES[0].image}
-              isFeatured={true}
-              shopNowText={t.shopNow}
-              isAr={isAr}
-              slug={getSlugFromKey(SECTION_1_CATEGORIES[0].key)}
-            />
-          </div>
-          <div className="col-span-1 xl:hidden">
-            <CategoryCard
-              name={t.sections.section1.categories.brideAbayas}
-              image={SECTION_1_CATEGORIES[1].image}
-              isFeatured={true}
-              shopNowText={t.shopNow}
-              isAr={isAr}
-              slug={getSlugFromKey(SECTION_1_CATEGORIES[1].key)}
-            />
+    <section className="bg-white pt-[40px] md:pt-[55px] xl:pt-[75px] pb-[10px] md:pb-[15px] xl:pb-[20px] w-full flex flex-col overflow-hidden" dir={isAr ? "rtl" : "ltr"}>
+      {/* SECTION 1: Garments / Main Collections */}
+      {section1Categories.length > 0 && (
+        <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16 flex flex-col">
+          <div className="text-center mb-8 sm:mb-12 md:mb-14 max-w-2xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl lg:text-[44px] text-[#351E28] font-serif font-extralight leading-tight">
+              {t.sections.section1.heading}
+            </h2>
+            <p className="text-sm md:text-[15px] text-[#351E28]/60 tracking-wider font-light mt-3 sm:mt-4">
+              {t.sections.section1.subheading}
+            </p>
           </div>
 
-          {/* Desktop only: First 2 cards in a centered, slightly smaller row */}
-          <div className="hidden xl:block xl:col-span-4">
-            <div className="grid grid-cols-2 gap-[14px] max-w-[88%] mx-auto">
-              <CategoryCard
-                name={t.sections.section1.categories.blackAbayas}
-                image={SECTION_1_CATEGORIES[0].image}
-                isFeatured={true}
-                shopNowText={t.shopNow}
-                isAr={isAr}
-                slug={getSlugFromKey(SECTION_1_CATEGORIES[0].key)}
-              />
-              <CategoryCard
-                name={t.sections.section1.categories.brideAbayas}
-                image={SECTION_1_CATEGORIES[1].image}
-                isFeatured={true}
-                shopNowText={t.shopNow}
-                isAr={isAr}
-                slug={getSlugFromKey(SECTION_1_CATEGORIES[1].key)}
-              />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-[14px] md:gap-[18px] xl:gap-[14px]">
+            {section1Categories.length >= 2 ? (
+              <>
+                {/* Mobile & Tablet: First 2 cards as normal items (same size as rest) */}
+                <div className="col-span-1 xl:hidden">
+                  <CategoryCard
+                    name={getCatTitle(section1Categories[0])}
+                    image={section1Categories[0].image || NEUTRAL_CATEGORY_PLACEHOLDER}
+                    isFeatured={true}
+                    shopNowText={t.shopNow}
+                    isAr={isAr}
+                    slug={section1Categories[0].slug}
+                  />
+                </div>
+                <div className="col-span-1 xl:hidden">
+                  <CategoryCard
+                    name={getCatTitle(section1Categories[1])}
+                    image={section1Categories[1].image || NEUTRAL_CATEGORY_PLACEHOLDER}
+                    isFeatured={true}
+                    shopNowText={t.shopNow}
+                    isAr={isAr}
+                    slug={section1Categories[1].slug}
+                  />
+                </div>
+
+                {/* Desktop only: First 2 cards in a centered, slightly smaller row */}
+                <div className="hidden xl:block xl:col-span-4">
+                  <div className="grid grid-cols-2 gap-[14px] max-w-[88%] mx-auto">
+                    <CategoryCard
+                      name={getCatTitle(section1Categories[0])}
+                      image={section1Categories[0].image || NEUTRAL_CATEGORY_PLACEHOLDER}
+                      isFeatured={true}
+                      shopNowText={t.shopNow}
+                      isAr={isAr}
+                      slug={section1Categories[0].slug}
+                    />
+                    <CategoryCard
+                      name={getCatTitle(section1Categories[1])}
+                      image={section1Categories[1].image || NEUTRAL_CATEGORY_PLACEHOLDER}
+                      isFeatured={true}
+                      shopNowText={t.shopNow}
+                      isAr={isAr}
+                      slug={section1Categories[1].slug}
+                    />
+                  </div>
+                </div>
+
+                {/* Remaining Section 1 cards (all breakpoints) */}
+                {section1Categories.slice(2).map((cat) => (
+                  <div key={cat.id} className="col-span-1">
+                    <CategoryCard
+                      name={getCatTitle(cat)}
+                      image={cat.image || NEUTRAL_CATEGORY_PLACEHOLDER}
+                      isFeatured={false}
+                      shopNowText={t.shopNow}
+                      isAr={isAr}
+                      slug={cat.slug}
+                    />
+                  </div>
+                ))}
+              </>
+            ) : (
+              // If only 1 category in Section 1
+              section1Categories.map((cat) => (
+                <div key={cat.id} className="col-span-1 md:col-span-2 xl:col-span-4 max-w-md mx-auto w-full">
+                  <CategoryCard
+                    name={getCatTitle(cat)}
+                    image={cat.image || NEUTRAL_CATEGORY_PLACEHOLDER}
+                    isFeatured={true}
+                    shopNowText={t.shopNow}
+                    isAr={isAr}
+                    slug={cat.slug}
+                  />
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 2: Lifestyle Collection */}
+      {section2Categories.length > 0 && (
+        <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16 flex flex-col mt-[50px] md:mt-[70px] xl:mt-[90px]">
+          <div className="text-center mb-8 sm:mb-12 md:mb-14 max-w-2xl mx-auto">
+            <h2 className="text-3xl sm:text-4xl lg:text-[44px] text-[#351E28] font-serif font-extralight leading-tight">
+              {t.sections.section2.heading}
+            </h2>
+            <p className="text-sm md:text-[15px] text-[#351E28]/60 tracking-wider font-light mt-3 sm:mt-4">
+              {t.sections.section2.subheading}
+            </p>
           </div>
 
-          {/* Remaining Section 1 cards (all breakpoints) */}
-          {SECTION_1_CATEGORIES.slice(2).map((cat) => (
-            <div key={cat.key} className="col-span-1">
-              <CategoryCard
-                name={t.sections.section1.categories[cat.key as keyof typeof t.sections.section1.categories]}
-                image={cat.image}
-                isFeatured={false}
-                shopNowText={t.shopNow}
-                isAr={isAr}
-                slug={getSlugFromKey(cat.key)}
-              />
-            </div>
-          ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-[14px] md:gap-[18px] xl:gap-[14px]">
+            {section2Categories.map((cat) => (
+              <div key={cat.id} className="col-span-1">
+                <CategoryCard
+                  name={getCatTitle(cat)}
+                  image={cat.image || NEUTRAL_CATEGORY_PLACEHOLDER}
+                  isFeatured={false}
+                  shopNowText={t.shopNow}
+                  isAr={isAr}
+                  slug={cat.slug}
+                />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-
-      <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 xl:px-16 flex flex-col mt-[50px] md:mt-[70px] xl:mt-[90px]">
-        <div className="text-center mb-8 sm:mb-12 md:mb-14 max-w-2xl mx-auto">
-          <h2 className="text-3xl sm:text-4xl lg:text-[44px] text-[#351E28] font-serif font-extralight leading-tight">
-            {t.sections.section2.heading}
-          </h2>
-          <p className="text-sm md:text-[15px] text-[#351E28]/60 tracking-wider font-light mt-3 sm:mt-4">
-            {t.sections.section2.subheading}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-[14px] md:gap-[18px] xl:gap-[14px]">
-          {SECTION_2_CATEGORIES.map((cat) => (
-            <div key={cat.key} className="col-span-1">
-              <CategoryCard
-                name={t.sections.section2.categories[cat.key as keyof typeof t.sections.section2.categories]}
-                image={cat.image}
-                isFeatured={false}
-                shopNowText={t.shopNow}
-                isAr={isAr}
-                slug={getSlugFromKey(cat.key)}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
     </section>
   );
 }

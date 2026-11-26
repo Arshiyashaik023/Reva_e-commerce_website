@@ -36,14 +36,17 @@ interface Product {
 
 const LOCAL_TRANSLATIONS = {
   en: {
+    categoryNotFound: "Category not found",
     noProducts: "No products found in this category.",
     backHome: "Back to Home",
   },
   tr: {
+    categoryNotFound: "Kategori bulunamadı",
     noProducts: "Bu kategoride ürün bulunamadı.",
     backHome: "Ana Sayfaya Dön",
   },
   ar: {
+    categoryNotFound: "الفئة غير موجودة",
     noProducts: "لم يتم العثور على منتجات في هذه الفئة.",
     backHome: "العودة إلى الرئيسية",
   },
@@ -80,7 +83,7 @@ export default function CategoryPage() {
 
         if (catError) throw catError;
         if (!catData) {
-          setError("Category not found");
+          setError("not_found");
           setLoading(false);
           return;
         }
@@ -179,7 +182,9 @@ export default function CategoryPage() {
           {/* Error / Empty State */}
           {!loading && (error || !category) && (
             <div className="text-center py-20">
-              <p className="text-lg text-neutral-500 mb-6">{error || "Category not found"}</p>
+              <p className="text-lg text-neutral-500 mb-6">
+                {error === "not_found" ? t.categoryNotFound : (error || t.categoryNotFound)}
+              </p>
               <Link
                 href="/"
                 className="inline-block border border-[#351E28] px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-[#351E28] hover:text-[#FFFFF4] transition-all duration-300"

@@ -9,6 +9,8 @@ import { useLanguage } from "@/app/sections/Navbar/providers/LanguageProvider";
 import { useCountryCurrency } from "@/app/sections/Navbar/providers/CountryCurrencyProvider";
 import { translations } from "@/lib/translations";
 import { calculateProductDiscount } from "@/lib/discountUtils";
+import { useStorefrontCategories } from "@/hooks/useStorefrontCategories";
+import { getCategoryDisplayName } from "@/lib/categoryUtils";
 
 interface Product {
   id: number;
@@ -33,8 +35,16 @@ export default function AllProductsPage() {
   const t = translations[currentLanguage.code as keyof typeof translations] || translations.en;
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<number | "all">("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const { categories: activeCategories } = useStorefrontCategories();
+
+  const displayedProducts =
+    selectedCategory === "all"
+      ? products
+      : products.filter((p) => p.category_id === selectedCategory);
 
   useEffect(() => {
     async function loadAllProducts() {
@@ -114,6 +124,39 @@ export default function AllProductsPage() {
             )}
           </div>
 
+          {/* Category Filter Pills */}
+          {!loading && activeCategories.length > 0 && (
+            <div className="flex items-center justify-center gap-2 flex-wrap mb-10 px-2" role="tablist" aria-label="Category Filters">
+              <button
+                onClick={() => setSelectedCategory("all")}
+                className={`px-4 py-1.5 text-[11px] sm:text-xs uppercase tracking-widest transition-all rounded-full border cursor-pointer ${
+                  selectedCategory === "all"
+                    ? "bg-[#351E28] text-[#FFFFF4] border-[#351E28]"
+                    : "bg-transparent text-[#351E28]/70 border-[#351E28]/20 hover:border-[#351E28] hover:text-[#351E28]"
+                }`}
+              >
+                {isAr ? "الكل" : currentLanguage.code === "tr" ? "TÜMÜ" : "ALL"}
+              </button>
+              {activeCategories.map((cat) => {
+                const isSelected = selectedCategory === cat.id;
+                const name = getCategoryDisplayName(cat, currentLanguage.code, cat.slug);
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`px-4 py-1.5 text-[11px] sm:text-xs uppercase tracking-widest transition-all rounded-full border cursor-pointer ${
+                      isSelected
+                        ? "bg-[#351E28] text-[#FFFFF4] border-[#351E28]"
+                        : "bg-transparent text-[#351E28]/70 border-[#351E28]/20 hover:border-[#351E28] hover:text-[#351E28]"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Loading State */}
           {loading && (
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-8">
@@ -141,7 +184,7 @@ export default function AllProductsPage() {
           )}
 
           {/* Empty State */}
-          {!loading && !error && products.length === 0 && (
+          {!loading && !error && displayedProducts.length === 0 && (
             <div className="text-center py-20">
               <p className="text-lg text-neutral-500 mb-6">
                 {currentLanguage.code === "ar"
@@ -150,19 +193,28 @@ export default function AllProductsPage() {
                     ? "Ürün bulunamadı."
                     : "No products found."}
               </p>
-              <Link
-                href="/"
-                className="inline-block border border-[#351E28] px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-[#351E28] hover:text-[#FFFFF4] transition-all duration-300"
-              >
-                {t.common.backToHome}
-              </Link>
+              {selectedCategory !== "all" ? (
+                <button
+                  onClick={() => setSelectedCategory("all")}
+                  className="inline-block border border-[#351E28] px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-[#351E28] hover:text-[#FFFFF4] transition-all duration-300 cursor-pointer"
+                >
+                  {isAr ? "عرض جميع المنتجات" : currentLanguage.code === "tr" ? "TÜM ÜRÜNLERİ GÖSTER" : "VIEW ALL PRODUCTS"}
+                </button>
+              ) : (
+                <Link
+                  href="/"
+                  className="inline-block border border-[#351E28] px-8 py-3 text-xs tracking-[0.2em] uppercase hover:bg-[#351E28] hover:text-[#FFFFF4] transition-all duration-300"
+                >
+                  {t.common.backToHome}
+                </Link>
+              )}
             </div>
           )}
 
           {/* Products Grid */}
-          {!loading && !error && products.length > 0 && (
+          {!loading && !error && displayedProducts.length > 0 && (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-12">
-              {products.map((prod, index) => {
+              {displayedProducts.map((prod, index) => {
                 const discount = calculateProductDiscount(prod);
                 return (
                   <Link

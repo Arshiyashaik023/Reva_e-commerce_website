@@ -1,11 +1,7 @@
 import "server-only";
 import React from "react";
-import { requireAdmin } from "@/lib/adminAuth";
-import AdminSectionPlaceholder from "@/components/admin/AdminSectionPlaceholder";
+import AdminHeroSlidesPage from "../hero-slides/page";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminHeroPage() {
-  await requireAdmin();
-  return <AdminSectionPlaceholder sectionKey="heroSlides" targetPhase="Phase 5" />;
-}
+export default AdminHeroSlidesPage;
