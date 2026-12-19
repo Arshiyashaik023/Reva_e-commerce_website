@@ -17,11 +17,10 @@ export default function AdminSidebar({ adminEmail }: AdminSidebarProps) {
   return (
     <aside
       aria-label="Desktop Navigation Sidebar"
-      className={`hidden lg:flex flex-col w-64 shrink-0 h-screen sticky top-0 bg-[#FFFFF4] z-20 ${
-        isRtl
+      className={`hidden lg:flex flex-col w-64 shrink-0 h-screen sticky top-0 bg-[#FFFFF4] z-20 ${isRtl
           ? "border-l border-[#351E28]/10"
           : "border-r border-[#351E28]/10"
-      }`}
+        }`}
     >
       {/* Brand Header — cass background matches the official logo's native color seamlessly */}
       <div className="p-6 border-b border-[#351E28]/15 bg-[#351E28] text-[#FFFFF4]">
